@@ -1,4 +1,3 @@
-import 'package:expense_tracking/utils/uuid.dart' as uuid;
 import 'package:expense_tracking/models/category.dart';
 
 class Budget {
@@ -8,15 +7,15 @@ class Budget {
   final DateTime fromDate;
   final DateTime toDate;
   final DateTime createdAt;
-  DateTime? updatedAt;
+  final DateTime? updatedAt;
 
   Budget({
+    required this.id,
     required this.amount,
     required this.category,
     required this.fromDate,
     required this.toDate,
-    DateTime? createdAt,
+    required this.createdAt,
     this.updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        id = uuid.uuid.v4();
+  });
 }

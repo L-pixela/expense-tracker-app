@@ -1,5 +1,4 @@
 import 'package:expense_tracking/models/category.dart';
-import 'package:expense_tracking/utils/uuid.dart' as uuid;
 
 class Expense {
   final String id;
@@ -8,37 +7,35 @@ class Expense {
   final DateTime date;
   final Category category;
   final DateTime createdAt;
-  DateTime? updatedAt;
+  final DateTime? updatedAt;
 
   Expense({
+    required this.id,
     this.note,
     required this.amount,
     required this.date,
     required this.category,
-    DateTime? createdAt,
+    required this.createdAt,
     this.updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        id = uuid.uuid.v4();
+  });
 
   Expense copyWith({
+    String? id,
+    String? note,
     double? amount,
     DateTime? date,
     Category? category,
+    DateTime? createdAt,
     DateTime? updatedAt,
   }) {
     return Expense(
+      id: id ?? this.id,
+      note: note ?? this.note,
       amount: amount ?? this.amount,
       date: date ?? this.date,
       category: category ?? this.category,
-      updatedAt: updatedAt ?? DateTime.now(),
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Expense && runtimeType == other.runtimeType && id == other.id;
-
-  @override
-  int get hashCode => id.hashCode;
 }

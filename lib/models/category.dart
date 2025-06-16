@@ -1,15 +1,27 @@
-import 'package:expense_tracking/utils/uuid.dart';
-
 class Category {
   final String id;
   final String name;
   final DateTime createdAt;
-  DateTime? updatedAt;
+  final DateTime? updatedAt;
 
   Category({
+    required this.id,
     required this.name,
-    DateTime? createdAt,
+    required this.createdAt,
     this.updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        id = uuid.v4();
+  });
+
+  Category copyWith({
+    String? id,
+    String? name,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return Category(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }
