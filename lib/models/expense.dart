@@ -1,11 +1,9 @@
-import 'package:expense_tracking/models/category.dart';
-
 class Expense {
   final String id;
   final String? note;
   final double amount;
   final DateTime date;
-  final Category category;
+  final String categoryId;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -14,7 +12,7 @@ class Expense {
     this.note,
     required this.amount,
     required this.date,
-    required this.category,
+    required this.categoryId,
     required this.createdAt,
     this.updatedAt,
   });
@@ -24,7 +22,7 @@ class Expense {
     String? note,
     double? amount,
     DateTime? date,
-    Category? category,
+    String? categoryId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -33,7 +31,7 @@ class Expense {
       note: note ?? this.note,
       amount: amount ?? this.amount,
       date: date ?? this.date,
-      category: category ?? this.category,
+      categoryId: categoryId ?? this.categoryId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
