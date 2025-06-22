@@ -1,3 +1,5 @@
+import 'package:expense_tracking/ui/screen/dashboard/dashboard_screen.dart';
+import 'package:expense_tracking/widgets/appbar/my_appbar.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -10,18 +12,28 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Bunny Search Searchbar Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            "Expense Tracker",
-            style: TextStyle(color: Colors.white),
-          ),
-          centerTitle: true,
-          backgroundColor: Colors.black,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.elliptical(0, 15))),
+        appBar: MyAppbar(
+          title: "Expense",
         ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {},
+          shape: CircleBorder(),
+          backgroundColor: Colors.blue,
+          hoverColor: Colors.lightBlueAccent,
+          elevation: 10,
+          child: Center(
+              child: Icon(
+            Icons.add,
+            color: Colors.white,
+          )),
+        ),
+        body: DashboardScreen(),
       ),
     );
   }

@@ -366,7 +366,7 @@ void main() {
       });
 
       test('should return all categories', () async {
-        final categories = await mockRepo.getCategory();
+        final categories = await mockRepo.getCategories();
 
         expect(categories.length, dummyCategories.length);
         expect(categories, containsAll(dummyCategories));
@@ -380,7 +380,7 @@ void main() {
         );
 
         await mockRepo.addCategory(newCategory);
-        final categories = await mockRepo.getCategory();
+        final categories = await mockRepo.getCategories();
 
         expect(categories.length, dummyCategories.length + 1);
         expect(categories, contains(newCategory));
@@ -394,7 +394,7 @@ void main() {
         );
 
         await mockRepo.updateCategory(updatedCategory);
-        final categories = await mockRepo.getCategory();
+        final categories = await mockRepo.getCategories();
 
         final foundCategory =
             categories.firstWhere((c) => c.id == originalCategory.id);
@@ -406,7 +406,7 @@ void main() {
         final categoryToDelete = dummyCategories.first;
 
         await mockRepo.deleteCategory(categoryToDelete.id);
-        final categories = await mockRepo.getCategory();
+        final categories = await mockRepo.getCategories();
 
         expect(categories.length, dummyCategories.length - 1);
         expect(categories, isNot(contains(categoryToDelete)));
@@ -421,7 +421,7 @@ void main() {
       });
 
       test('should return all expenses', () async {
-        final expenses = await mockRepo.getExpense();
+        final expenses = await mockRepo.getExpenses();
 
         expect(expenses.length, dummyExpenses.length);
         expect(expenses, containsAll(dummyExpenses));
@@ -437,7 +437,7 @@ void main() {
         );
 
         await mockRepo.addExpense(newExpense);
-        final expenses = await mockRepo.getExpense();
+        final expenses = await mockRepo.getExpenses();
 
         expect(expenses.length, dummyExpenses.length + 1);
         expect(expenses, contains(newExpense));
@@ -452,7 +452,7 @@ void main() {
         );
 
         await mockRepo.updateExpense(updatedExpense);
-        final expenses = await mockRepo.getExpense();
+        final expenses = await mockRepo.getExpenses();
 
         final foundExpense =
             expenses.firstWhere((e) => e.id == originalExpense.id);
@@ -465,7 +465,7 @@ void main() {
         final expenseToDelete = dummyExpenses.first;
 
         await mockRepo.deleteExpense(expenseToDelete.id);
-        final expenses = await mockRepo.getExpense();
+        final expenses = await mockRepo.getExpenses();
 
         expect(expenses.length, dummyExpenses.length - 1);
         expect(expenses, isNot(contains(expenseToDelete)));
@@ -480,8 +480,8 @@ void main() {
       final expenseRepo = MockExpenseRepo();
 
       // Get all data
-      final categories = await categoryRepo.getCategory();
-      final expenses = await expenseRepo.getExpense();
+      final categories = await categoryRepo.getCategories();
+      final expenses = await expenseRepo.getExpenses();
 
       // Verify all expenses have valid category references
       for (final expense in expenses) {
@@ -510,12 +510,12 @@ void main() {
       await categoryRepo.deleteCategory(categoryToDelete.id);
 
       // Verify category is deleted
-      final categories = await categoryRepo.getCategory();
+      final categories = await categoryRepo.getCategories();
       expect(categories, isNot(contains(categoryToDelete)));
 
       // Note: In a real database, you might want to handle related expenses
       // (either delete them or set categoryId to null)
-      final expenses = await expenseRepo.getExpense();
+      final expenses = await expenseRepo.getExpenses();
       final orphanedExpenses =
           expenses.where((e) => e.categoryId == categoryToDelete.id).toList();
 
