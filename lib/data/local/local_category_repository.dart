@@ -11,9 +11,11 @@ class LocalCategoryRepository implements CategoryRepository {
   @override
   Future<void> addCategory(Category category) async {
     final db = await dbHelper.database;
+    final data = CategoryDto.toJson(category);
+    print("DEBUGGING + Data: $data");
     await db.insert(
       tableName,
-      CategoryDto.toJson(category),
+      data,
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }

@@ -1,3 +1,4 @@
+import 'package:expense_tracking/ui/screen/category/category_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/widgets/card/summary_card.dart';
 
@@ -24,18 +25,30 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 150,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        itemCount: summaryCards.length,
-        itemBuilder: (context, index) => SizedBox(
-          width: 140,
-          child: summaryCards[index],
+    return Column(
+      children: [
+        SizedBox(
+          height: 150,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            itemCount: summaryCards.length,
+            itemBuilder: (context, index) => SizedBox(
+              width: 140,
+              child: summaryCards[index],
+            ),
+            separatorBuilder: (context, index) => const SizedBox(width: 12),
+          ),
         ),
-        separatorBuilder: (context, index) => const SizedBox(width: 12),
-      ),
+        SizedBox(
+          child: ElevatedButton(
+              onPressed: () {
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (context) => CategoryScreen()));
+              },
+              child: Text("Category Cookie")),
+        )
+      ],
     );
   }
 }

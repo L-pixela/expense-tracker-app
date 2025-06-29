@@ -1,5 +1,5 @@
 class Income {
-  final String id;
+  final int id;
   final String? note;
   final double amount;
   final DateTime date;

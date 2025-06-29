@@ -32,7 +32,7 @@ class DatabaseHelper {
   Future _onCreate(Database db, int version) async {
     await db.execute('''
       CREATE TABLE categories (
-        id TEXT PRIMARY KEY,
+        id INTEGER PRIMARY KEY,
         name TEXT NOT NULL,
         createdAt TEXT NOT NULL,
         updatedAt TEXT
@@ -41,7 +41,7 @@ class DatabaseHelper {
 
     await db.execute('''
       CREATE TABLE expenses (
-        id TEXT PRIMARY KEY,
+        id INTEGER PRIMARY KEY,
         note TEXT,
         amount REAL NOT NULL,
         date TEXT NOT NULL,

@@ -1,5 +1,5 @@
 class Saving {
-  final String id;
+  final int id;
   final String title;
   final double targetAmount;
   final double savedAmount;

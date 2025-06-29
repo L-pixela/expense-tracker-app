@@ -1,9 +1,9 @@
 class Expense {
-  final String id;
+  final int id;
   final String? note;
   final double amount;
   final DateTime date;
-  final String categoryId;
+  final int categoryId;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -18,11 +18,11 @@ class Expense {
   });
 
   Expense copyWith({
-    String? id,
+    int? id,
     String? note,
     double? amount,
     DateTime? date,
-    String? categoryId,
+    int? categoryId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {

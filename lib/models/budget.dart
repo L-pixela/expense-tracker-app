@@ -1,9 +1,7 @@
-import 'package:expense_tracking/models/category.dart';
-
 class Budget {
-  final String id;
+  final int id;
   final double amount;
-  final Category category;
+  final int categoryId;
   final DateTime fromDate;
   final DateTime toDate;
   final DateTime createdAt;
@@ -12,7 +10,7 @@ class Budget {
   Budget({
     required this.id,
     required this.amount,
-    required this.category,
+    required this.categoryId,
     required this.fromDate,
     required this.toDate,
     required this.createdAt,
