@@ -1,11 +1,10 @@
-import 'package:expense_tracking/ui/screen/category/category_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/widgets/card/summary_card.dart';
 
 class DashboardScreen extends StatelessWidget {
-  DashboardScreen({super.key});
+  const DashboardScreen({super.key});
 
-  final List<SummaryCard> summaryCards = [
+  static List<SummaryCard> summaryCards = [
     const SummaryCard(
       title: "Expense",
       content: "\$25.00",
@@ -40,14 +39,6 @@ class DashboardScreen extends StatelessWidget {
             separatorBuilder: (context, index) => const SizedBox(width: 12),
           ),
         ),
-        SizedBox(
-          child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (context) => CategoryScreen()));
-              },
-              child: Text("Category Cookie")),
-        )
       ],
     );
   }

@@ -1,7 +1,7 @@
+import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:expense_tracking/models/category.dart';
-import 'package:expense_tracking/data/repository/category_repository.dart';
-import 'package:expense_tracking/data/local/local_category_repository.dart';
 import 'category_form.dart';
 
 class CategoryFormModal extends StatelessWidget {
@@ -11,8 +11,6 @@ class CategoryFormModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CategoryRepository repo = LocalCategoryRepository();
-
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -25,12 +23,14 @@ class CategoryFormModal extends StatelessWidget {
         child: CategoryForm(
           initial: initial,
           onSubmit: (category) async {
+            final provider = context.read<CategoryProvider>();
             if (initial == null) {
-              await repo.addCategory(category);
+              await provider.addCategory(category);
             } else {
-              await repo.updateCategory(category);
+              await provider.updateCategory(category);
             }
-            Navigator.pop(context, true);
+            Navigator.pop(context,
+                true); // Return true so parent can optionally handle it
           },
         ),
       ),

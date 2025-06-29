@@ -24,7 +24,7 @@ class MockCategoryRepo implements CategoryRepository {
   }
 
   @override
-  Future<void> deleteCategory(String id) async {
+  Future<void> deleteCategory(int id) async {
     categories.removeWhere((e) => e.id == id);
   }
 }

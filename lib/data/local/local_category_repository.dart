@@ -21,7 +21,7 @@ class LocalCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Future<void> deleteCategory(String id) async {
+  Future<void> deleteCategory(int id) async {
     final db = await dbHelper.database;
     await db.delete(
       tableName,

@@ -1,64 +1,63 @@
+import 'package:expense_tracking/ui/provider/async_value.dart';
+import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:expense_tracking/models/category.dart';
-import 'package:expense_tracking/data/repository/category_repository.dart';
-import 'package:expense_tracking/data/local/local_category_repository.dart';
+import 'package:provider/provider.dart';
+import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dart';
 
-class CategoryScreen extends StatefulWidget {
+class CategoryScreen extends StatelessWidget {
   const CategoryScreen({super.key});
 
   @override
-  State<CategoryScreen> createState() => _CategoryScreenState();
-}
-
-class _CategoryScreenState extends State<CategoryScreen> {
-  final CategoryRepository _repo = LocalCategoryRepository();
-  List<Category> _categories = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCategories();
-  }
-
-  Future<void> _loadCategories() async {
-    final data = await _repo.getCategories();
-    setState(() {
-      _categories = data;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.blue[50],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              "Category List",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+    final provider = context.watch<CategoryProvider>();
+    final categories = provider.categories;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text("Category List", style: TextStyle(fontSize: 20)),
+        ),
+        if (categories.state == AsyncValueState.loading)
+          const Center(child: CircularProgressIndicator())
+        else if (categories.state == AsyncValueState.error)
+          Center(child: Text('Error: ${categories.error}'))
+        else if (categories.data!.isEmpty)
+          const Center(child: Text("No categories found"))
+        else
+          Expanded(
+            child: ListView.builder(
+              itemCount: categories.data!.length,
+              itemBuilder: (context, index) {
+                final cat = categories.data![index];
+                return Card(
+                  child: ListTile(
+                    title: Text(cat.name),
+                    subtitle: Text("Created: ${cat.createdAt}"),
+                    onTap: () => showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => CategoryFormModal(initial: cat),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
-          Expanded(
-            child: _categories.isEmpty
-                ? const Center(child: Text("No categories found"))
-                : ListView.builder(
-                    itemCount: _categories.length,
-                    itemBuilder: (context, index) {
-                      final cat = _categories[index];
-                      return Card(
-                        child: ListTile(
-                          title: Text(cat.name),
-                          subtitle: Text("Created: ${cat.createdAt}"),
-                        ),
-                      );
-                    },
-                  ),
+        FloatingActionButton(
+          onPressed: () => showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            builder: (_) => const CategoryFormModal(),
           ),
-        ],
-      ),
+          shape: const CircleBorder(),
+          backgroundColor: Colors.blue,
+          hoverColor: Colors.lightBlueAccent,
+          elevation: 10,
+          child: const Icon(Icons.add, color: Colors.white),
+        ),
+      ],
     );
   }
 }
