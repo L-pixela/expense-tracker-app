@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/models/category.dart';
+import 'package:intl/intl.dart';
 
 class CategoryListTile extends StatelessWidget {
   final Category category;
@@ -15,12 +16,39 @@ class CategoryListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dateFormatted = DateFormat.yMMMMd().format(category.createdAt);
+
     return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      elevation: 2,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: ListTile(
-        title: Text(category.name),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        leading: const CircleAvatar(
+          backgroundColor: Colors.blue,
+          child: Icon(
+            Icons.category,
+            color: Colors.white,
+          ),
+        ),
+        title: Text(
+          category.name,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 16,
+          ),
+        ),
         subtitle: Text(
-            "Created: ${category.createdAt.toLocal().toString().split(' ').first}"),
+          "Created on: $dateFormatted",
+          style: TextStyle(color: Colors.grey[700]),
+        ),
         trailing: PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           onSelected: (value) {
             if (value == 'edit') {
               onEdit?.call();
