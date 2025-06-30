@@ -19,7 +19,7 @@ class CategoryFormModal extends StatelessWidget {
         top: 20,
       ),
       child: FractionallySizedBox(
-        heightFactor: 0.6,
+        heightFactor: 0.8,
         child: CategoryForm(
           initial: initial,
           onSubmit: (category) async {

@@ -118,6 +118,7 @@ class CategoryScreen extends StatelessWidget {
             },
             shape: const CircleBorder(),
             backgroundColor: Colors.blue,
+            foregroundColor: Colors.white,
             child: const Icon(Icons.add),
           ),
         ),

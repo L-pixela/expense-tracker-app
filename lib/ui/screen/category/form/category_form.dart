@@ -1,3 +1,4 @@
+import 'package:expense_tracking/widgets/app_button/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/models/category.dart';
 
@@ -48,9 +49,44 @@ class _CategoryFormState extends State<CategoryForm> {
       child: Wrap(
         runSpacing: 16,
         children: [
+          // Form Title
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.initial == null ? 'Add Category' : 'Edit Category',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.of(context).pop(),
+                tooltip: 'Close',
+              ),
+            ],
+          ),
+          // FormcField Label
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Category Name',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
+          // Form Field
           TextFormField(
             initialValue: name,
-            decoration: const InputDecoration(labelText: 'Category Name'),
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+            ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return 'Category name is required';
@@ -59,11 +95,12 @@ class _CategoryFormState extends State<CategoryForm> {
             },
             onSaved: (value) => name = value!.trim(),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: ElevatedButton(
+          // Form Submit button
+          SizedBox(
+            width: double.infinity,
+            child: AppButton(
               onPressed: _submitForm,
-              child: const Text('Save'),
+              label: "Save Category",
             ),
           ),
         ],

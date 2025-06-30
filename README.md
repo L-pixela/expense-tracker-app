@@ -29,5 +29,4 @@ I will try to apply as much UX/UI principles to this application while also impr
 - Testing & Validate the Application
 
 ### 📄 ***Deadline***
-- Should be able to have some ideas and start with user stories 1 & 2 by 15th of June, 2025
-- End of the project is 20th June 2025🥳
+- Till it's done and with the best quality possible
