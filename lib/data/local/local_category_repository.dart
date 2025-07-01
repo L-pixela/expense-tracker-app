@@ -48,4 +48,21 @@ class LocalCategoryRepository implements CategoryRepository {
       whereArgs: [category.id],
     );
   }
+
+  @override
+  Future<Category> getCategoryById(int id) async {
+    final db = await dbHelper.database;
+    final data = await db.query(
+      tableName,
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+
+    if (data.isNotEmpty) {
+      return CategoryDto.fromJson(data.first);
+    } else {
+      throw Exception("Category with $id is not found!");
+    }
+  }
 }

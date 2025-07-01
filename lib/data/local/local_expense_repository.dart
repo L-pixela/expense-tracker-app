@@ -19,7 +19,7 @@ class LocalExpenseRepository implements ExpenseRepository {
   }
 
   @override
-  Future<void> deleteExpense(String id) async {
+  Future<void> deleteExpense(int id) async {
     final db = await dbHelper.database;
     await db.delete(
       tableName,

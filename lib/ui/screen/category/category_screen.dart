@@ -1,6 +1,7 @@
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/screen/category/form/category_list_tile.dart';
+import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dart';
@@ -53,24 +54,9 @@ class CategoryScreen extends StatelessWidget {
                       },
                       onDelete: () async {
                         final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text("Delete Category"),
-                            content: Text(
-                                "Are you sure you want to delete \"${cat.name}\"?"),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: const Text("Cancel"),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: const Text("Delete",
-                                    style: TextStyle(color: Colors.red)),
-                              ),
-                            ],
-                          ),
-                        );
+                            context: context,
+                            builder: (ctx) => AppDeleteDialog(
+                                title: "Category", label: cat.name));
                         if (confirm == true) {
                           await provider.deleteCategory(cat.id);
                           ScaffoldMessenger.of(context).showSnackBar(

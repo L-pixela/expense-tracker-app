@@ -17,7 +17,7 @@ class MockExpenseRepo implements ExpenseRepository {
   }
 
   @override
-  Future<void> deleteExpense(String id) async {
+  Future<void> deleteExpense(int id) async {
     expenses.removeWhere((e) => e.id == id);
   }
 

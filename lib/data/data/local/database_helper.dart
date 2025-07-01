@@ -45,7 +45,7 @@ class DatabaseHelper {
         note TEXT,
         amount REAL NOT NULL,
         date TEXT NOT NULL,
-        category_id TEXT NOT NULL,
+        category_id INTEGER NOT NULL,
         createdAt TEXT NOT NULL,
         updatedAt TEXT,
         FOREIGN KEY (category_id) REFERENCES categories(id)

@@ -11,6 +11,9 @@ class Category {
     this.updatedAt,
   });
 
+  @override
+  String toString() => name;
+
   Category copyWith({
     int? id,
     String? name,

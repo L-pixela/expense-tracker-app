@@ -65,4 +65,12 @@ class CategoryProvider extends ChangeNotifier {
 
     notifyListeners();
   }
+
+  Future<Category> getCategoryById(int id) async {
+    try {
+      return await repository.getCategoryById(id);
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
 }
