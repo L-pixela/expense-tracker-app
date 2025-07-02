@@ -28,4 +28,16 @@ class MockExpenseRepo implements ExpenseRepository {
       expenses[index] = expense;
     }
   }
+
+  @override
+  Future<List<Expense>> getExpenseByCategory(int id) {
+    // TODO: implement getExpenseByCategory
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<double> getTotalByCategory(int categoryId) {
+    // TODO: implement getTotalByCategory
+    throw UnimplementedError();
+  }
 }

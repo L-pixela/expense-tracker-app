@@ -5,4 +5,6 @@ abstract class ExpenseRepository {
   Future<List<Expense>> getExpenses();
   Future<void> updateExpense(Expense expense);
   Future<void> deleteExpense(int id);
+  Future<List<Expense>> getExpenseByCategory(int id);
+  Future<double> getTotalByCategory(int categoryId);
 }

@@ -46,4 +46,28 @@ class LocalExpenseRepository implements ExpenseRepository {
       whereArgs: [expense.id],
     );
   }
+
+  @override
+  Future<List<Expense>> getExpenseByCategory(int id) async {
+    final db = await dbHelper.database;
+    final maps = await db.query(
+      tableName,
+      where: 'categoryId = ?',
+      whereArgs: [id],
+    );
+
+    return maps.map((data) => ExpenseDto.fromJson(data)).toList();
+  }
+
+  @override
+  Future<double> getTotalByCategory(int categoryId) async {
+    final db = await dbHelper.database;
+    final result = await db.rawQuery(
+      'SELECT SUM(amount) as total FROM $tableName WHERE categoryId = ?',
+      [categoryId],
+    );
+
+    final total = result.first['total'];
+    return (total is num) ? total.toDouble() : 0.0;
+  }
 }

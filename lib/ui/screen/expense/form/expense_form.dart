@@ -108,10 +108,21 @@ class _ExpenseFormState extends State<ExpenseForm> {
           ),
 
           // Category dropdown
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Category',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
           DropdownButtonFormField<int>(
             value: categoryId,
             decoration: const InputDecoration(
-              labelText: 'Category',
+              hintText: "Choose your Category",
               border: OutlineInputBorder(),
             ),
             items: widget.categories
@@ -125,11 +136,22 @@ class _ExpenseFormState extends State<ExpenseForm> {
           ),
 
           // Amount input
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Amount',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
           TextFormField(
             controller: _amountController,
             keyboardType: TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              labelText: 'Amount',
+              hintText: 'Amount',
               border: OutlineInputBorder(),
             ),
             validator: (val) {
@@ -144,22 +166,44 @@ class _ExpenseFormState extends State<ExpenseForm> {
           ),
 
           // Note input
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Note (Optional)',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
           TextFormField(
             initialValue: note,
             decoration: const InputDecoration(
-              labelText: 'Note (optional)',
+              hintText: 'Note (optional)',
               border: OutlineInputBorder(),
             ),
             onSaved: (val) => note = val?.trim(),
           ),
 
           // Date picker
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Date',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
           TextFormField(
             controller: _dateController,
             readOnly: true,
             onTap: _pickDate,
             decoration: const InputDecoration(
-              labelText: 'Date',
+              hintText: 'Date',
               border: OutlineInputBorder(),
               suffixIcon: Icon(Icons.calendar_today),
             ),

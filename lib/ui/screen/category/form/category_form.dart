@@ -68,7 +68,7 @@ class _CategoryFormState extends State<CategoryForm> {
               ),
             ],
           ),
-          // FormcField Label
+          // // FormcField Label
           Align(
             alignment: Alignment.centerLeft,
             child: const Text(
@@ -84,6 +84,7 @@ class _CategoryFormState extends State<CategoryForm> {
           TextFormField(
             initialValue: name,
             decoration: const InputDecoration(
+              hintText: "Category Name",
               border: OutlineInputBorder(),
             ),
             validator: (value) {
