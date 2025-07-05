@@ -16,7 +16,7 @@ class CategoryListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormatted = DateFormat.yMMMMd().format(category.createdAt);
+    // final dateFormatted = DateFormat.yMMMMd().format(category.createdAt);
 
     return Card(
       shape: RoundedRectangleBorder(
@@ -40,10 +40,10 @@ class CategoryListTile extends StatelessWidget {
             fontSize: 16,
           ),
         ),
-        subtitle: Text(
-          "Created on: $dateFormatted",
-          style: TextStyle(color: Colors.grey[700]),
-        ),
+        // subtitle: Text(
+        //   "Created on: $dateFormatted",
+        //   style: TextStyle(color: Colors.grey[700]),
+        // ),
         trailing: PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
           shape: RoundedRectangleBorder(

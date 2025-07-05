@@ -63,7 +63,7 @@ class LocalExpenseRepository implements ExpenseRepository {
   Future<double> getTotalByCategory(int categoryId) async {
     final db = await dbHelper.database;
     final result = await db.rawQuery(
-      'SELECT SUM(amount) as total FROM $tableName WHERE categoryId = ?',
+      'SELECT SUM(amount) as total FROM $tableName WHERE category_id = ?',
       [categoryId],
     );
 
