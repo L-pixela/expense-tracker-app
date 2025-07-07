@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+
+class CategoryPieChart extends StatelessWidget {
+  final Map<String, double> data;
+
+  const CategoryPieChart({super.key, required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    if (data.isEmpty) {
+      return const SizedBox(
+        height: 200,
+        child: Center(
+          child: Text(
+            'No data available',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final total = data.values.fold(0.0, (a, b) => a + b);
+
+    if (total == 0) {
+      return const SizedBox(
+        height: 200,
+        child: Center(
+          child: Text(
+            'No expenses recorded',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final colors = Colors.primaries;
+
+    final sections = data.entries.mapIndexed((index, entry) {
+      final percent = (entry.value / total) * 100;
+      return PieChartSectionData(
+        title: '${percent.toStringAsFixed(1)}%',
+        value: entry.value,
+        color: colors[index % colors.length],
+        radius: 80,
+        titleStyle: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      );
+    }).toList();
+
+    return AspectRatio(
+      aspectRatio: 1.3,
+      child: PieChart(
+        PieChartData(
+          sections: sections,
+          centerSpaceRadius: 40,
+          sectionsSpace: 2,
+          borderData: FlBorderData(show: false),
+        ),
+        duration: const Duration(milliseconds: 800),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+}
+
+extension IndexedMap<K, V> on Iterable<K> {
+  Iterable<T> mapIndexed<T>(T Function(int index, K item) f) {
+    var i = 0;
+    return map((item) => f(i++, item));
+  }
+}

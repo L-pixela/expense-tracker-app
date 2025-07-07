@@ -15,7 +15,8 @@ class MyAppbar extends StatelessWidget implements PreferredSizeWidget {
           fontWeight: FontWeight.bold,
         ),
       ),
-      elevation: 0,
+      backgroundColor: Colors.white,
+      elevation: 0.5,
     );
   }
 

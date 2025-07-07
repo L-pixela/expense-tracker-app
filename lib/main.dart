@@ -29,7 +29,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Bunny Search Searchbar Demo',
+      title: 'Expense Tracker',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
