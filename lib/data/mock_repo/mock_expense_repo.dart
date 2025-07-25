@@ -4,7 +4,7 @@ import 'package:expense_tracking/models/expense.dart';
 import 'package:expense_tracking/data/data/dummy_data/expense_dummy.dart';
 
 class MockExpenseRepo implements ExpenseRepository {
-  List<Expense> expenses = List.from(dummyExpenses);
+  List<Expense> expenses = dummyExpenses;
 
   @override
   Future<List<Expense>> getExpenses() async {
@@ -30,14 +30,15 @@ class MockExpenseRepo implements ExpenseRepository {
   }
 
   @override
-  Future<List<Expense>> getExpenseByCategory(int id) {
-    // TODO: implement getExpenseByCategory
-    throw UnimplementedError();
+  Future<List<Expense>> getExpenseByCategory(int id) async {
+    return expenses.where((expense) => expense.categoryId == id).toList();
   }
 
   @override
-  Future<double> getTotalByCategory(int categoryId) {
-    // TODO: implement getTotalByCategory
-    throw UnimplementedError();
+  Future<double> getTotalByCategory(int categoryId) async {
+    final categoryExpenses =
+        expenses.where((expense) => expense.categoryId == categoryId);
+    return categoryExpenses.fold<double>(
+        0.0, (sum, expense) => sum + expense.amount);
   }
 }

@@ -3,7 +3,7 @@ import 'package:expense_tracking/data/repository/category_repository.dart';
 import 'package:expense_tracking/models/category.dart';
 
 class MockCategoryRepo implements CategoryRepository {
-  final List<Category> categories = List.from(dummyCategories);
+  List<Category> categories = dummyCategories;
 
   @override
   Future<List<Category>> getCategories() async {

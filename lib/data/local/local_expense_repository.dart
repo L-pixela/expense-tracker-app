@@ -31,7 +31,10 @@ class LocalExpenseRepository implements ExpenseRepository {
   @override
   Future<List<Expense>> getExpenses() async {
     final db = await dbHelper.database;
-    final maps = await db.query(tableName);
+    final maps = await db.query(
+      tableName,
+      orderBy: 'date DESC',
+    );
 
     return maps.map((map) => ExpenseDto.fromJson(map)).toList();
   }

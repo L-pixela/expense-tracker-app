@@ -6,7 +6,7 @@ class DatabaseHelper {
   static Database? _database;
 
   static final _databaseName = 'expense_tracker.db';
-  static final _databaseVersion = 1;
+  static final _databaseVersion = 2;
 
   factory DatabaseHelper() => _instance;
 
@@ -25,6 +25,7 @@ class DatabaseHelper {
       path,
       version: _databaseVersion,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
     return database;
   }
@@ -51,6 +52,34 @@ class DatabaseHelper {
         FOREIGN KEY (category_id) REFERENCES categories(id)
       );
     ''');
+  }
+
+  Future _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Create income table
+      await db.execute('''
+      CREATE TABLE incomes (
+        id INTEGER PRIMARY KEY,
+        note TEXT,
+        amount REAL NOT NULL,
+        date TEXT NOT NULL,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT
+      );
+    ''');
+
+      // Create savings table
+      await db.execute('''
+      CREATE TABLE savings (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        targetAmount REAL NOT NULL,
+        savedAmount REAL NOT NULL,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT
+      );
+    ''');
+    }
   }
 
   Future close() async {

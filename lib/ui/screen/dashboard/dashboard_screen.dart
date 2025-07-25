@@ -1,7 +1,9 @@
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
+import 'package:expense_tracking/ui/provider/income_provider.dart';
 import 'package:expense_tracking/ui/screen/dashboard/category_summary_chart/category_smmaru_pie_chart.dart';
+import 'package:expense_tracking/ui/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/widgets/card/summary_card.dart';
 import 'package:provider/provider.dart';
@@ -11,8 +13,11 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appTheme = AppTheme();
+
     final expenseProvider = context.watch<ExpenseProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
+    final incomeProvider = context.watch<IncomeProvider>();
 
     final expenseState = expenseProvider.expenses.state;
     final categoryState = categoryProvider.categories.state;
@@ -28,6 +33,10 @@ class DashboardScreen extends StatelessWidget {
         child: Text(
           'Failed to load data.\nExpense error: ${expenseProvider.expenses.error}\nCategory error: ${categoryProvider.categories.error}',
           textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: appTheme.fontSizeM,
+            color: appTheme.textPrimary,
+          ),
         ),
       );
     }
@@ -44,7 +53,11 @@ class DashboardScreen extends StatelessWidget {
     if (total.state == AsyncValueState.loading) {
       return const Center(child: CircularProgressIndicator());
     } else if (total.state == AsyncValueState.error) {
-      return Center(child: Text('Error: ${total.error}'));
+      return Center(
+          child: Text(
+        'Error: ${total.error}',
+        style: TextStyle(color: appTheme.textPrimary),
+      ));
     } else {
       final List<SummaryCard> summaryCards = [
         SummaryCard(
@@ -52,9 +65,9 @@ class DashboardScreen extends StatelessWidget {
           content: "\$${total.data!.toStringAsFixed(2)}",
           status: Status.expense,
         ),
-        const SummaryCard(
+        SummaryCard(
           title: "Income",
-          content: "\$25.00",
+          content: "\$${incomeProvider.totalIncome.data}",
           status: Status.income,
         ),
         const SummaryCard(
@@ -64,51 +77,56 @@ class DashboardScreen extends StatelessWidget {
         ),
       ];
 
-      return Column(
-        children: [
-          SizedBox(
-            height: 150,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
-              itemCount: summaryCards.length,
-              itemBuilder: (context, index) => SizedBox(
-                width: 140,
-                child: summaryCards[index],
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            // Summary Cards Section
+            SizedBox(
+              height: 150,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                scrollDirection: Axis.horizontal,
+                itemCount: summaryCards.length,
+                itemBuilder: (context, index) => SizedBox(
+                  width: 140,
+                  child: summaryCards[index],
+                ),
+                separatorBuilder: (context, index) => const SizedBox(width: 12),
               ),
-              separatorBuilder: (context, index) => const SizedBox(width: 12),
             ),
-          ),
-          const SizedBox(height: 16),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    const Text("Spending by Category",
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 16),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      child: CategoryPieChart(
-                          key: ValueKey(totalsByCategory.length),
-                          data: totalsByCategory),
-                    ),
-                  ],
+            const SizedBox(height: 16),
+
+            // Pie Chart Section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Text("Spending by Category",
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 16),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: CategoryPieChart(
+                            key: ValueKey(totalsByCategory.length),
+                            data: totalsByCategory),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
+            const SizedBox(height: 16),
+
+            // Category Breakdown Section
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Card(
                 elevation: 2,
                 shape: RoundedRectangleBorder(
@@ -125,8 +143,11 @@ class DashboardScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Expanded(
+                    // Use Container with specific height instead of Expanded
+                    SizedBox(
+                      height: 60, // Fixed height to prevent overflow
                       child: ListView.builder(
+                        shrinkWrap: true,
                         itemCount: sortedEntries.length,
                         itemBuilder: (context, index) {
                           final entry = sortedEntries[index];
@@ -176,8 +197,9 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16), // Bottom padding
+          ],
+        ),
       );
     }
   }

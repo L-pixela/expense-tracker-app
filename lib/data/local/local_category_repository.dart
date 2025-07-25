@@ -12,7 +12,6 @@ class LocalCategoryRepository implements CategoryRepository {
   Future<void> addCategory(Category category) async {
     final db = await dbHelper.database;
     final data = CategoryDto.toJson(category);
-    print("DEBUGGING + Data: $data");
     await db.insert(
       tableName,
       data,
@@ -33,7 +32,10 @@ class LocalCategoryRepository implements CategoryRepository {
   @override
   Future<List<Category>> getCategories() async {
     final db = await dbHelper.database;
-    final maps = await db.query(tableName);
+    final maps = await db.query(
+      tableName,
+      orderBy: 'date DESC',
+    );
 
     return maps.map((map) => CategoryDto.fromJson(map)).toList();
   }

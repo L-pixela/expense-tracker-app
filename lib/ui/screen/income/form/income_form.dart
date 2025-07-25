@@ -1,0 +1,192 @@
+import 'package:flutter/material.dart';
+import 'package:expense_tracking/models/income.dart';
+import 'package:expense_tracking/widgets/app_button/app_button.dart';
+
+class IncomeForm extends StatefulWidget {
+  final Income? initial;
+  final void Function(Income income) onSubmit;
+
+  const IncomeForm({
+    super.key,
+    this.initial,
+    required this.onSubmit,
+  });
+
+  @override
+  State<IncomeForm> createState() => _IncomeFormState();
+}
+
+class _IncomeFormState extends State<IncomeForm> {
+  final _formKey = GlobalKey<FormState>();
+
+  late String? note;
+  late double amount;
+  late DateTime date;
+
+  final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _dateController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final init = widget.initial;
+    note = init?.note;
+    amount = init?.amount ?? 0;
+    date = init?.date ?? DateTime.now();
+
+    _amountController.text = amount != 0 ? amount.toString() : '';
+    _dateController.text = _formatDate(date);
+  }
+
+  String _formatDate(DateTime date) {
+    return "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: date,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      setState(() {
+        date = picked;
+        _dateController.text = _formatDate(picked);
+      });
+    }
+  }
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+
+      final now = DateTime.now();
+      final income = Income(
+        id: widget.initial?.id ?? now.millisecondsSinceEpoch,
+        note: note,
+        amount: amount,
+        date: date,
+        createdAt: widget.initial?.createdAt ?? now,
+        updatedAt: widget.initial != null ? now : null,
+      );
+
+      widget.onSubmit(income);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: Wrap(
+        runSpacing: 16,
+        children: [
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                widget.initial == null ? 'Add Income' : 'Edit Income',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.of(context).pop(),
+                tooltip: 'Close',
+              ),
+            ],
+          ),
+
+          // Category dropdown - REMOVED
+
+          // Amount input
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Amount',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
+          TextFormField(
+            controller: _amountController,
+            keyboardType: TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              hintText: 'Amount',
+              border: OutlineInputBorder(),
+            ),
+            validator: (val) {
+              if (val == null || val.trim().isEmpty) {
+                return 'Amount is required';
+              }
+              final parsed = double.tryParse(val);
+              if (parsed == null || parsed <= 0) return 'Enter a valid amount';
+              return null;
+            },
+            onSaved: (val) => amount = double.parse(val!.trim()),
+          ),
+
+          // Note input
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Note (Optional)',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
+          TextFormField(
+            initialValue: note,
+            decoration: const InputDecoration(
+              hintText: 'Note (optional)',
+              border: OutlineInputBorder(),
+            ),
+            onSaved: (val) => note = val?.trim(),
+          ),
+
+          // Date picker
+          Align(
+            alignment: Alignment.centerLeft,
+            child: const Text(
+              'Date',
+              style: TextStyle(
+                fontWeight: FontWeight.normal,
+                fontSize: 12,
+                color: Color(0xFF808080),
+              ),
+            ),
+          ),
+          TextFormField(
+            controller: _dateController,
+            readOnly: true,
+            onTap: _pickDate,
+            decoration: const InputDecoration(
+              hintText: 'Date',
+              border: OutlineInputBorder(),
+              suffixIcon: Icon(Icons.calendar_today),
+            ),
+          ),
+
+          // Submit button
+          SizedBox(
+            width: double.infinity,
+            child: AppButton(
+              onPressed: _submitForm,
+              label: widget.initial == null ? 'Add Income' : 'Update Income',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

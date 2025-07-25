@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:expense_tracking/ui/theme/app_theme.dart';
 
 class MyAppbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -6,17 +7,19 @@ class MyAppbar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appTheme = AppTheme();
+
     return AppBar(
       title: Text(
         title,
         style: TextStyle(
-          color: Colors.black,
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
+          color: appTheme.textPrimary,
+          fontSize: appTheme.fontSizeXL,
+          fontWeight: appTheme.fontWeightBold,
         ),
       ),
-      backgroundColor: Colors.white,
-      elevation: 0.5,
+      backgroundColor: appTheme.surfaceColor,
+      elevation: appTheme.elevationLow,
     );
   }
 

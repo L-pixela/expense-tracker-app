@@ -57,18 +57,49 @@ class CategoryPieChart extends StatelessWidget {
       );
     }).toList();
 
-    return AspectRatio(
-      aspectRatio: 1.3,
-      child: PieChart(
-        PieChartData(
-          sections: sections,
-          centerSpaceRadius: 40,
-          sectionsSpace: 2,
-          borderData: FlBorderData(show: false),
+    return Column(
+      children: [
+        AspectRatio(
+          aspectRatio: 1.3,
+          child: PieChart(
+            PieChartData(
+              sections: sections,
+              centerSpaceRadius: 40,
+              sectionsSpace: 2,
+              borderData: FlBorderData(show: false),
+            ),
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeOut,
+          ),
         ),
-        duration: const Duration(milliseconds: 800),
-        curve: Curves.easeOut,
-      ),
+        const SizedBox(height: 16),
+        // Legend
+        Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          children: data.entries.map((entry) {
+            final entryIndex = data.keys.toList().indexOf(entry.key);
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: colors[entryIndex % colors.length],
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  entry.key,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }

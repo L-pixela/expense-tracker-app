@@ -54,7 +54,7 @@ class _ExpenseListTileState extends State<ExpenseListTile> {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         leading: const CircleAvatar(
-          backgroundColor: Colors.green,
+          backgroundColor: Colors.red,
           child: Icon(Icons.attach_money, color: Colors.white),
         ),
         title: Text(
