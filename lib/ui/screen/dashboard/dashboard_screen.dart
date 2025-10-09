@@ -2,8 +2,9 @@ import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
-import 'package:expense_tracking/ui/screen/dashboard/category_summary_chart/category_smmaru_pie_chart.dart';
+import 'package:expense_tracking/ui/screen/dashboard/category_summary_chart/category_summary_pie_chart.dart';
 import 'package:expense_tracking/ui/theme/app_theme.dart';
+import 'package:expense_tracking/widgets/appbar/screen_header.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/widgets/card/summary_card.dart';
 import 'package:provider/provider.dart';
@@ -67,7 +68,8 @@ class DashboardScreen extends StatelessWidget {
         ),
         SummaryCard(
           title: "Income",
-          content: "\$${incomeProvider.totalIncome.data}",
+          content:
+              "\$${incomeProvider.totalIncome.data?.toStringAsFixed(2) ?? '0.00'}",
           status: Status.income,
         ),
         const SummaryCard(
@@ -77,129 +79,153 @@ class DashboardScreen extends StatelessWidget {
         ),
       ];
 
-      return SingleChildScrollView(
-        child: Column(
-          children: [
-            // Summary Cards Section
-            SizedBox(
-              height: 150,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                scrollDirection: Axis.horizontal,
-                itemCount: summaryCards.length,
-                itemBuilder: (context, index) => SizedBox(
-                  width: 140,
-                  child: summaryCards[index],
-                ),
-                separatorBuilder: (context, index) => const SizedBox(width: 12),
-              ),
-            ),
-            const SizedBox(height: 16),
+      return Column(
+        children: [
+          // Header Section
+          ScreenHeader(
+            title: "Dashboard",
+            // emoji: "👋",
+            subtitle: "Check your reports and statistics",
+          ),
 
-            // Pie Chart Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      const Text("Spending by Category",
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 16),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        child: CategoryPieChart(
-                            key: ValueKey(totalsByCategory.length),
-                            data: totalsByCategory),
+          // Scrollable Content
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+
+                  // Summary Cards Section
+                  SizedBox(
+                    height: 150,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: summaryCards.length,
+                      itemBuilder: (context, index) => SizedBox(
+                        width: 140,
+                        child: summaryCards[index],
                       ),
-                    ],
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 12),
+                    ),
                   ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
-            // Category Breakdown Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                child: Column(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text(
-                        "Category Breakdown",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                  // Pie Chart Section
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text("Spending by Category",
+                                style: TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 20),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              child: CategoryPieChart(
+                                  key: ValueKey(totalsByCategory.entries
+                                      .map((e) => e.key + e.value.toString())
+                                      .join()),
+                                  data: totalsByCategory),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    // Use Container with specific height instead of Expanded
-                    SizedBox(
-                      height: 60, // Fixed height to prevent overflow
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: sortedEntries.length,
-                        itemBuilder: (context, index) {
-                          final entry = sortedEntries[index];
-                          final name = entry.key;
-                          final amount = entry.value;
-                          final percentage =
-                              totals > 0 ? (amount / totals) * 100 : 0;
+                  ),
+                  const SizedBox(height: 20),
 
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors
-                                  .primaries[index % Colors.primaries.length],
-                              radius: 12,
-                              child: Text(
-                                '${index + 1}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            title: Text(
-                              name,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w500),
-                            ),
-                            subtitle: Text(
-                              "${percentage.toStringAsFixed(1)}% of total",
+                  // Category Breakdown Section
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text(
+                              "Category Breakdown",
                               style: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 12,
-                              ),
-                            ),
-                            trailing: Text(
-                              "\$${amount.toStringAsFixed(2)}",
-                              style: const TextStyle(
+                                fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
                               ),
                             ),
-                          );
-                        },
+                          ),
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: sortedEntries.length,
+                            itemBuilder: (context, index) {
+                              final entry = sortedEntries[index];
+                              final name = entry.key;
+                              final amount = entry.value;
+                              final percentage =
+                                  totals > 0 ? (amount / totals) * 100 : 0;
+
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 4),
+                                leading: CircleAvatar(
+                                  backgroundColor: Colors.primaries[
+                                      index % Colors.primaries.length],
+                                  radius: 16,
+                                  child: Text(
+                                    '${index + 1}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                title: Text(
+                                  name,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15),
+                                ),
+                                subtitle: Text(
+                                  "${percentage.toStringAsFixed(1)}% of total",
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                trailing: Text(
+                                  "\$${amount.toStringAsFixed(2)}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 24), // Bottom padding
+                ],
               ),
             ),
-            const SizedBox(height: 16), // Bottom padding
-          ],
-        ),
+          ),
+        ],
       );
     }
   }

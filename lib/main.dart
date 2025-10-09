@@ -9,6 +9,7 @@ import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
 import 'package:expense_tracking/ui/screen/category/category_screen.dart';
 import 'package:expense_tracking/ui/screen/dashboard/dashboard_screen.dart';
+import 'package:expense_tracking/ui/screen/dashboard/dashboard_v2.dart';
 import 'package:expense_tracking/ui/screen/expense/expense_screen.dart';
 import 'package:expense_tracking/ui/screen/income/income_screen.dart';
 import 'package:expense_tracking/ui/theme/app_theme.dart';
@@ -19,24 +20,24 @@ import 'package:provider/provider.dart';
 void main() {
   runApp(MultiProvider(
     providers: [
-      ChangeNotifierProvider(
-        create: (_) => CategoryProvider(repository: LocalCategoryRepository()),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => ExpenseProvider(repository: LocalExpenseRepository()),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
-      ),
       // ChangeNotifierProvider(
-      //   create: (_) => CategoryProvider(repository: MockCategoryRepo()),
+      //   create: (_) => CategoryProvider(repository: LocalCategoryRepository()),
       // ),
       // ChangeNotifierProvider(
-      //   create: (_) => ExpenseProvider(repository: MockExpenseRepo()),
+      //   create: (_) => ExpenseProvider(repository: LocalExpenseRepository()),
       // ),
       // ChangeNotifierProvider(
-      //   create: (_) => IncomeProvider(repository: MockIncomeRepo()),
+      //   create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
       // ),
+      ChangeNotifierProvider(
+        create: (_) => CategoryProvider(repository: MockCategoryRepo()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => ExpenseProvider(repository: MockExpenseRepo()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => IncomeProvider(repository: MockIncomeRepo()),
+      ),
     ],
     child: App(),
   ));
@@ -50,7 +51,7 @@ class App extends StatelessWidget {
     final appTheme = AppTheme();
 
     return MaterialApp(
-      title: 'Expense Tracker',
+      title: 'Xpend',
       theme: ThemeData(
         scaffoldBackgroundColor: appTheme.backgroundColor,
         cardColor: appTheme.surfaceColor,
@@ -90,7 +91,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = const [
-    DashboardScreen(),
+    ModernDashboardScreen(),
     CategoryScreen(),
     ExpenseScreen(),
     IncomeScreen(),
@@ -128,7 +129,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final appTheme = widget.appTheme;
 
     return Scaffold(
-      appBar: const MyAppbar(title: "Expense"),
+      // appBar: const MyAppbar(title: "Xpend"),
       body: IndexedStack(
         index: _selectedIndex,
         children: _screens,

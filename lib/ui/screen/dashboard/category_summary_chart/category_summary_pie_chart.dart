@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:expense_tracking/ui/theme/app_theme.dart';
 
 class CategoryPieChart extends StatelessWidget {
   final Map<String, double> data;
@@ -8,15 +9,17 @@ class CategoryPieChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appTheme = AppTheme();
+
     if (data.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 200,
         child: Center(
           child: Text(
             'No data available',
             style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
+              fontSize: appTheme.fontSizeM,
+              color: appTheme.textSecondary,
             ),
           ),
         ),
@@ -26,14 +29,14 @@ class CategoryPieChart extends StatelessWidget {
     final total = data.values.fold(0.0, (a, b) => a + b);
 
     if (total == 0) {
-      return const SizedBox(
+      return SizedBox(
         height: 200,
         child: Center(
           child: Text(
             'No expenses recorded',
             style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
+              fontSize: appTheme.fontSizeM,
+              color: appTheme.textSecondary,
             ),
           ),
         ),
@@ -49,10 +52,10 @@ class CategoryPieChart extends StatelessWidget {
         value: entry.value,
         color: colors[index % colors.length],
         radius: 80,
-        titleStyle: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
+        titleStyle: TextStyle(
+          fontSize: appTheme.fontSizeS,
+          fontWeight: appTheme.fontWeightBold,
+          color: appTheme.textOnPrimary,
         ),
       );
     }).toList();
@@ -72,11 +75,11 @@ class CategoryPieChart extends StatelessWidget {
             curve: Curves.easeOut,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: appTheme.spacingM),
         // Legend
         Wrap(
-          spacing: 16,
-          runSpacing: 8,
+          spacing: appTheme.spacingM,
+          runSpacing: appTheme.spacingS,
           children: data.entries.map((entry) {
             final entryIndex = data.keys.toList().indexOf(entry.key);
             return Row(
@@ -90,10 +93,13 @@ class CategoryPieChart extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: appTheme.spacingS),
                 Text(
                   entry.key,
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(
+                    fontSize: appTheme.fontSizeS,
+                    color: appTheme.textPrimary,
+                  ),
                 ),
               ],
             );

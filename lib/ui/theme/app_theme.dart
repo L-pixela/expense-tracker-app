@@ -46,4 +46,11 @@ class AppTheme {
   // Elevation
   final double elevationLow = 2.0;
   final double elevationHigh = 6.0;
+
+  // TextStyle
+  TextStyle get headingTextStyle => TextStyle(
+        fontSize: fontSizeL,
+        fontWeight: fontWeightBold,
+        color: textPrimary,
+      );
 }

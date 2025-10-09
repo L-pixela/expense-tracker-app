@@ -34,7 +34,6 @@ class LocalCategoryRepository implements CategoryRepository {
     final db = await dbHelper.database;
     final maps = await db.query(
       tableName,
-      orderBy: 'date DESC',
     );
 
     return maps.map((map) => CategoryDto.fromJson(map)).toList();
