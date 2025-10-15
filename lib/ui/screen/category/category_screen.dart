@@ -1,7 +1,7 @@
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
-import 'package:expense_tracking/ui/screen/category/form/category_list_tile.dart';
 import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
+import 'package:expense_tracking/widgets/app_button/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dart';
@@ -9,40 +9,165 @@ import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dar
 class CategoryScreen extends StatelessWidget {
   const CategoryScreen({super.key});
 
+  IconData _getCategoryIcon(String categoryName) {
+    switch (categoryName.toLowerCase()) {
+      case 'supermarket':
+      case 'groceries':
+      case 'food':
+        return Icons.shopping_cart;
+      case 'rent':
+      case 'mortgage':
+        return Icons.home;
+      case 'utilities':
+      case 'electricity':
+        return Icons.bolt;
+      case 'transportation':
+      case 'transport':
+        return Icons.directions_bus;
+      case 'insurance':
+        return Icons.shield;
+      case 'entertainment':
+      case 'movie':
+        return Icons.movie;
+      case 'shopping':
+      case 'clothing':
+        return Icons.shopping_bag;
+      default:
+        return Icons.category;
+    }
+  }
+
+  Color _getCategoryColor(String categoryName) {
+    switch (categoryName.toLowerCase()) {
+      case 'supermarket':
+      case 'groceries':
+      case 'food':
+        return Colors.orange;
+      case 'rent':
+      case 'mortgage':
+        return Colors.brown;
+      case 'utilities':
+      case 'electricity':
+        return Colors.yellow.shade700;
+      case 'transportation':
+      case 'transport':
+        return Colors.green;
+      case 'insurance':
+        return Colors.red;
+      case 'entertainment':
+      case 'movie':
+        return Colors.indigo;
+      case 'shopping':
+      case 'clothing':
+        return Colors.cyan;
+      default:
+        return Colors.blue;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CategoryProvider>();
     final categories = provider.categories;
 
-    return SafeArea(
-      child: Stack(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text("Category List", style: TextStyle(fontSize: 20)),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with greeting and add button
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            "Categories! ",
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text("📁", style: TextStyle(fontSize: 24)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "Organize your expenses",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppButton(
+                    onPressed: () async {
+                      final result = await showModalBottomSheet<bool>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => const CategoryFormModal(),
+                      );
+                      if (result == true) {
+                        provider.fetchCategories();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Category added')),
+                        );
+                      }
+                    },
+                    label: "Add Category",
+                    width: 130,
+                    height: 40,
+                    borderRadius: 10,
+                    color: Colors.blue,
+                    textColor: Colors.white,
+                  ),
+                ],
               ),
-              if (categories.state == AsyncValueState.loading)
-                const Expanded(
-                    child: Center(child: CircularProgressIndicator()))
-              else if (categories.state == AsyncValueState.error)
-                Expanded(
-                  child: Center(child: Text('Error: ${categories.error}')),
-                )
-              else if (categories.data!.isEmpty)
-                const Expanded(
-                    child: Center(child: Text("No categories found")))
-              else
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: categories.data!.length,
-                    itemBuilder: (context, index) {
-                      final cat = categories.data![index];
-                      return CategoryListTile(
-                        category: cat,
-                        onEdit: () async {
+            ),
+
+            // Category List
+            if (categories.state == AsyncValueState.loading)
+              const Expanded(child: Center(child: CircularProgressIndicator()))
+            else if (categories.state == AsyncValueState.error)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    'Error: ${categories.error}',
+                    style: TextStyle(color: Colors.red.shade700),
+                  ),
+                ),
+              )
+            else if (categories.data!.isEmpty)
+              const Expanded(
+                child: Center(
+                  child: Text(
+                    "No categories found",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: categories.data!.length,
+                  itemBuilder: (context, index) {
+                    final cat = categories.data![index];
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: InkWell(
+                        onTap: () async {
                           final result = await showModalBottomSheet<bool>(
                             context: context,
                             isScrollControlled: true,
@@ -55,11 +180,14 @@ class CategoryScreen extends StatelessWidget {
                             );
                           }
                         },
-                        onDelete: () async {
+                        onLongPress: () async {
                           final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AppDeleteDialog(
-                                  title: "Category", label: cat.name));
+                            context: context,
+                            builder: (ctx) => AppDeleteDialog(
+                              title: "Category",
+                              label: cat.name,
+                            ),
+                          );
                           if (confirm == true) {
                             await provider.deleteCategory(cat.id);
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -80,38 +208,73 @@ class CategoryScreen extends StatelessWidget {
                             );
                           }
                         },
-                      );
-                    },
-                  ),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              // Category Icon
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: _getCategoryColor(cat.name)
+                                      .withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  _getCategoryIcon(cat.name),
+                                  color: _getCategoryColor(cat.name),
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              // Category Name
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      cat.name,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black87,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Category',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // Arrow Icon
+                              Icon(
+                                Icons.chevron_right,
+                                color: Colors.grey.shade400,
+                                size: 24,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-            ],
-          ),
-
-          // FloatingActionButton
-          Positioned(
-            bottom: 16,
-            right: 16,
-            child: FloatingActionButton(
-              onPressed: () async {
-                final result = await showModalBottomSheet<bool>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => const CategoryFormModal(),
-                );
-                if (result == true) {
-                  provider.fetchCategories();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Category added')),
-                  );
-                }
-              },
-              shape: const CircleBorder(),
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-              child: const Icon(Icons.add),
-            ),
-          ),
-        ],
+              ),
+          ],
+        ),
       ),
     );
   }

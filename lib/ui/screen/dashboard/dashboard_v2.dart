@@ -2,6 +2,7 @@ import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
+import 'package:expense_tracking/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -511,7 +512,7 @@ class _ModernExpenseItemState extends State<ModernExpenseItem> {
     final note = widget.expense.note ?? '';
     final amount = widget.expense.amount ?? 0.0;
     final date = widget.expense.date ?? DateTime.now();
-    final formattedDate = DateFormat('d MMMM yyyy').format(date);
+    final formattedDate = DateFormatter.formattedDate(date);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

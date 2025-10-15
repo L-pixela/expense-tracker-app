@@ -70,7 +70,7 @@ class IncomeScreen extends StatelessWidget {
                     width: 120,
                     height: 40,
                     borderRadius: 10,
-                    color: const Color(0xFF9C7FFF),
+                    color: Theme.of(context).colorScheme.primary,
                     textColor: Colors.white,
                   ),
                 ],

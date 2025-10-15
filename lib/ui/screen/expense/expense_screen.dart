@@ -16,128 +16,131 @@ class ExpenseScreen extends StatelessWidget {
     final provider = context.watch<ExpenseProvider>();
     final expenses = provider.expenses;
 
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header with greeting and add button
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          "Your Expenses! ",
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with greeting and add button
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            "Your Expenses! ",
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        Text("👋", style: TextStyle(fontSize: 24)),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "Track your expenses wisely",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
+                          Text("👋", style: TextStyle(fontSize: 24)),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-                AppButton(
-                  onPressed: () async {
-                    final result = await showModalBottomSheet<bool>(
-                      context: context,
-                      isScrollControlled: true,
-                      builder: (_) => const ExpenseFormModal(),
-                    );
-                    if (result == true) {
-                      provider.fetchExpenses();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Expense added')),
-                      );
-                    }
-                  },
-                  label: "Add Expense",
-                  width: 120,
-                  height: 40,
-                  borderRadius: 10,
-                  color: Theme.of(context).colorScheme.primary,
-                  textColor: Colors.white,
-                ),
-              ],
-            ),
-          ),
-
-          // Expense List
-          if (expenses.state == AsyncValueState.loading)
-            const Expanded(child: Center(child: CircularProgressIndicator()))
-          else if (expenses.state == AsyncValueState.error)
-            Expanded(child: Center(child: Text('Error: ${expenses.error}')))
-          else if (expenses.data!.isEmpty)
-            const Expanded(child: Center(child: Text("No expenses found")))
-          else
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: expenses.data!.length,
-                itemBuilder: (context, index) {
-                  final expense = expenses.data![index];
-                  return ExpenseListItem(
-                    expense: expense,
-                    onEdit: () async {
+                      const SizedBox(height: 4),
+                      Text(
+                        "Track your expenses wisely",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppButton(
+                    onPressed: () async {
                       final result = await showModalBottomSheet<bool>(
                         context: context,
                         isScrollControlled: true,
-                        builder: (_) => ExpenseFormModal(initial: expense),
+                        builder: (_) => const ExpenseFormModal(),
                       );
                       if (result == true) {
                         provider.fetchExpenses();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Expense updated')),
+                          const SnackBar(content: Text('Expense added')),
                         );
                       }
                     },
-                    onDelete: () async {
-                      final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AppDeleteDialog(
-                          title: "Expense",
-                          label: expense.note ?? expense.amount.toString(),
-                        ),
-                      );
-                      if (confirm == true) {
-                        await provider.deleteExpense(expense.id);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Expense deleted'),
-                            action: SnackBarAction(
-                              label: 'Undo',
-                              onPressed: () async {
-                                await provider.addExpense(expense);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Undo successful'),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  );
-                },
+                    label: "Add Expense",
+                    width: 120,
+                    height: 40,
+                    borderRadius: 10,
+                    color: Theme.of(context).colorScheme.primary,
+                    textColor: Colors.white,
+                  ),
+                ],
               ),
             ),
-        ],
+
+            // Expense List
+            if (expenses.state == AsyncValueState.loading)
+              const Expanded(child: Center(child: CircularProgressIndicator()))
+            else if (expenses.state == AsyncValueState.error)
+              Expanded(child: Center(child: Text('Error: ${expenses.error}')))
+            else if (expenses.data!.isEmpty)
+              const Expanded(child: Center(child: Text("No expenses found")))
+            else
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: expenses.data!.length,
+                  itemBuilder: (context, index) {
+                    final expense = expenses.data![index];
+                    return ExpenseListItem(
+                      expense: expense,
+                      onEdit: () async {
+                        final result = await showModalBottomSheet<bool>(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (_) => ExpenseFormModal(initial: expense),
+                        );
+                        if (result == true) {
+                          provider.fetchExpenses();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Expense updated')),
+                          );
+                        }
+                      },
+                      onDelete: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AppDeleteDialog(
+                            title: "Expense",
+                            label: expense.note ?? expense.amount.toString(),
+                          ),
+                        );
+                        if (confirm == true) {
+                          await provider.deleteExpense(expense.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Expense deleted'),
+                              action: SnackBarAction(
+                                label: 'Undo',
+                                onPressed: () async {
+                                  await provider.addExpense(expense);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Undo successful'),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
