@@ -1,8 +1,9 @@
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
 import 'package:expense_tracking/ui/screen/income/form/income_form_modal.dart';
-import 'package:expense_tracking/ui/screen/income/form/income_list_tile.dart';
 import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
+import 'package:expense_tracking/widgets/app_button/app_button.dart';
+import 'package:expense_tracking/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,101 +15,228 @@ class IncomeScreen extends StatelessWidget {
     final provider = context.watch<IncomeProvider>();
     final incomes = provider.incomes;
 
-    return Stack(
-      children: [
-        Column(
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text("Income List", style: TextStyle(fontSize: 20)),
+            // Header with greeting and add button
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            "Your Income! ",
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text("💰", style: TextStyle(fontSize: 24)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "Track your income wisely",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppButton(
+                    onPressed: () async {
+                      final result = await showModalBottomSheet<bool>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => const IncomeFormModal(),
+                      );
+                      if (result == true) {
+                        provider.fetchIncomes();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Income added')),
+                        );
+                      }
+                    },
+                    label: "Add Income",
+                    width: 120,
+                    height: 40,
+                    borderRadius: 10,
+                    color: const Color(0xFF9C7FFF),
+                    textColor: Colors.white,
+                  ),
+                ],
+              ),
             ),
+
+            // Income List
             if (incomes.state == AsyncValueState.loading)
               const Expanded(child: Center(child: CircularProgressIndicator()))
             else if (incomes.state == AsyncValueState.error)
-              Expanded(child: Center(child: Text('Error: ${incomes.error}')))
+              Expanded(
+                child: Center(
+                  child: Text(
+                    'Error: ${incomes.error}',
+                    style: TextStyle(color: Colors.red.shade700),
+                  ),
+                ),
+              )
             else if (incomes.data!.isEmpty)
-              const Expanded(child: Center(child: Text("No incomes found")))
+              const Expanded(
+                child: Center(
+                  child: Text(
+                    "No incomes found",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ),
+              )
             else
               Expanded(
                 child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: incomes.data!.length,
                   itemBuilder: (context, index) {
                     final income = incomes.data![index];
-                    return IncomeListTile(
-                      income: income,
-                      onEdit: () async {
-                        final result = await showModalBottomSheet<bool>(
-                          context: context,
-                          isScrollControlled: true,
-                          builder: (_) => IncomeFormModal(initial: income),
-                        );
-                        if (result == true) {
-                          provider.fetchIncomes();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Income updated')),
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: InkWell(
+                        onTap: () async {
+                          final result = await showModalBottomSheet<bool>(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (_) => IncomeFormModal(initial: income),
                           );
-                        }
-                      },
-                      onDelete: () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AppDeleteDialog(
-                            title: "Income",
-                            label: income.note ?? income.amount.toString(),
-                          ),
-                        );
-                        if (confirm == true) {
-                          await provider.deleteIncome(income.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Income deleted'),
-                              action: SnackBarAction(
-                                label: 'Undo',
-                                onPressed: () async {
-                                  await provider.addIncome(income);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Undo successful'),
-                                    ),
-                                  );
-                                },
-                              ),
+                          if (result == true) {
+                            provider.fetchIncomes();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Income updated')),
+                            );
+                          }
+                        },
+                        onLongPress: () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AppDeleteDialog(
+                              title: "Income",
+                              label: income.note ?? income.amount.toString(),
                             ),
                           );
-                        }
-                      },
+                          if (confirm == true) {
+                            await provider.deleteIncome(income.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text('Income deleted'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () async {
+                                    await provider.addIncome(income);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Undo successful'),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              // Income Icon
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color:
+                                      const Color(0xFF9C7FFF).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.attach_money,
+                                  color: Color(0xFF9C7FFF),
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              // Title and Note
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      income.note ?? 'Income',
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black87,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Income',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // Amount and Date
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '\$${income.amount.toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF9C7FFF),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    DateFormatter.formattedDate(income.date),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
           ],
         ),
-        // FloatingActionButton
-        Positioned(
-          bottom: 16,
-          right: 16,
-          child: FloatingActionButton(
-            onPressed: () async {
-              final result = await showModalBottomSheet<bool>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => const IncomeFormModal(),
-              );
-              if (result == true) {
-                provider.fetchIncomes();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Income added')),
-                );
-              }
-            },
-            shape: const CircleBorder(),
-            backgroundColor: Colors.green, // Changed to green for income
-            foregroundColor: Colors.white,
-            child: const Icon(Icons.add),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

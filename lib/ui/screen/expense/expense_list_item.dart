@@ -1,5 +1,5 @@
+import 'package:expense_tracking/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:expense_tracking/models/expense.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:provider/provider.dart';
@@ -34,9 +34,11 @@ class _ExpenseListItemState extends State<ExpenseListItem> {
         .read<CategoryProvider>()
         .getCategoryById(widget.expense.categoryId);
 
-    setState(() {
-      categoryName = category.name;
-    });
+    if (mounted) {
+      setState(() {
+        categoryName = category.name;
+      });
+    }
   }
 
   // Map category to icon and color
@@ -96,7 +98,7 @@ class _ExpenseListItemState extends State<ExpenseListItem> {
       case 'entertainment':
       case 'movie':
       case 'movie tickets':
-        return Colors.grey.shade800;
+        return Colors.indigo.shade100;
       case 'shopping':
       case 'clothing':
       case 'everyday wear':
@@ -106,97 +108,89 @@ class _ExpenseListItemState extends State<ExpenseListItem> {
     }
   }
 
-  String _formatDate(DateTime date) {
-    return DateFormat('d MMMM yyyy').format(date);
-  }
-
   @override
   Widget build(BuildContext context) {
     final note = widget.expense.note ?? '';
-    final formattedAmount =
-        NumberFormat.currency(symbol: "\$", decimalDigits: 0)
-            .format(widget.expense.amount);
 
-    return GestureDetector(
-      onTap: widget.onEdit,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.shade200,
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Icon container
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: _getCategoryColor(categoryName),
-                borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: widget.onEdit,
+        onLongPress: widget.onDelete,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              // Category Icon
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: _getCategoryColor(categoryName),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  _getCategoryIcon(categoryName),
+                  color: Colors.grey.shade700,
+                  size: 24,
+                ),
               ),
-              child: Icon(
-                _getCategoryIcon(categoryName),
-                color: Colors.grey.shade700,
-                size: 24,
+              const SizedBox(width: 12),
+              // Title and Category
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      note.isEmpty ? categoryName : note,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      categoryName,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            // Title and subtitle
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Amount and Date
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    note.isEmpty ? categoryName : note,
+                    '\$${widget.expense.amount.toStringAsFixed(0)}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: Color(0xFF9C7FFF),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    categoryName,
+                    DateFormatter.formattedDate(widget.expense.date),
                     style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade600,
+                      fontSize: 12,
+                      color: Colors.grey.shade500,
                     ),
                   ),
                 ],
               ),
-            ),
-            // Amount and date
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formattedAmount,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.deepPurple.shade400,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _formatDate(widget.expense.date),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade500,
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

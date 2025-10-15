@@ -2,7 +2,6 @@ import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
-import 'package:expense_tracking/ui/screen/expense/form/expense_form_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -16,8 +15,35 @@ class ModernDashboardScreen extends StatelessWidget {
     final incomeProvider = context.watch<IncomeProvider>();
     final expenses = expenseProvider.expenses;
 
-    final totalExpense = expenseProvider.totalExpense.data ?? 0.0;
-    final totalIncome = incomeProvider.totalIncome.data ?? 0.0;
+    // Get totals from providers
+    final totalExpenseAsync = expenseProvider.totalExpense;
+    final totalIncomeAsync = incomeProvider.totalIncome;
+
+    // Check loading states
+    if (totalExpenseAsync.state == AsyncValueState.loading ||
+        totalIncomeAsync.state == AsyncValueState.loading) {
+      return const Scaffold(
+        backgroundColor: Colors.grey,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // Check error states
+    if (totalExpenseAsync.state == AsyncValueState.error ||
+        totalIncomeAsync.state == AsyncValueState.error) {
+      return Scaffold(
+        backgroundColor: Colors.grey,
+        body: Center(
+          child: Text(
+            'Failed to load data.\n${totalExpenseAsync.error ?? totalIncomeAsync.error}',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    final totalExpense = totalExpenseAsync.data ?? 0.0;
+    final totalIncome = totalIncomeAsync.data ?? 0.0;
     final balance = totalIncome - totalExpense;
 
     return Scaffold(
@@ -125,14 +151,25 @@ class ModernDashboardScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.arrow_downward,
-                                    color: Colors.red[400], size: 14),
+                                Icon(
+                                  balance >= 0
+                                      ? Icons.arrow_upward
+                                      : Icons.arrow_downward,
+                                  color: balance >= 0
+                                      ? Colors.green[400]
+                                      : Colors.red[400],
+                                  size: 14,
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '25% less than your average income',
+                                  balance >= 0
+                                      ? 'Positive balance'
+                                      : 'Spending more than income',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.red[400],
+                                    color: balance >= 0
+                                        ? Colors.green[400]
+                                        : Colors.red[400],
                                   ),
                                 ),
                               ],
@@ -150,22 +187,35 @@ class ModernDashboardScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 color: Colors.red[50],
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              child: Column(
                                 children: [
-                                  Icon(Icons.arrow_circle_down,
-                                      color: Colors.red[400]),
-                                  const SizedBox(width: 8),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.arrow_circle_down,
+                                          color: Colors.red[400]),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Expense',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.red[700],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
                                   Text(
-                                    'Expense',
+                                    '\$${totalExpense.toStringAsFixed(2)}',
                                     style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
                                       color: Colors.red[700],
                                     ),
                                   ),
@@ -176,22 +226,35 @@ class ModernDashboardScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 color: Colors.purple[50],
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                              child: Column(
                                 children: [
-                                  Icon(Icons.arrow_circle_up,
-                                      color: Colors.purple[400]),
-                                  const SizedBox(width: 8),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.arrow_circle_up,
+                                          color: Colors.purple[400]),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Income',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.purple[700],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
                                   Text(
-                                    'Income',
+                                    '\$${totalIncome.toStringAsFixed(2)}',
                                     style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
                                       color: Colors.purple[700],
                                     ),
                                   ),
@@ -305,7 +368,18 @@ class ModernDashboardScreen extends StatelessWidget {
                     else if (expenses.state == AsyncValueState.error)
                       Center(child: Text('Error: ${expenses.error}'))
                     else if (expenses.data!.isEmpty)
-                      const Center(child: Text('No expenses found'))
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24.0),
+                          child: Text(
+                            'No expenses found',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      )
                     else
                       ListView.builder(
                         shrinkWrap: true,
@@ -325,65 +399,6 @@ class ModernDashboardScreen extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-      floatingActionButton: Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.purple[400]!, Colors.purple[600]!],
-          ),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.purple.shade300,
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: IconButton(
-          icon: const Icon(Icons.add, color: Colors.white, size: 32),
-          onPressed: () async {
-            await showModalBottomSheet<bool>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => const ExpenseFormModal(),
-            );
-          },
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: BottomAppBar(
-        color: Colors.white,
-        elevation: 0,
-        notchMargin: 8,
-        shape: const CircularNotchedRectangle(),
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              IconButton(
-                icon: Icon(Icons.home, color: Colors.purple[600]),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: Icon(Icons.bar_chart, color: Colors.grey[400]),
-                onPressed: () {},
-              ),
-              const SizedBox(width: 64),
-              IconButton(
-                icon: Icon(Icons.track_changes, color: Colors.grey[400]),
-                onPressed: () {},
-              ),
-              IconButton(
-                icon: Icon(Icons.settings, color: Colors.grey[400]),
-                onPressed: () {},
-              ),
-            ],
-          ),
         ),
       ),
     );
