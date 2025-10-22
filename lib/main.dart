@@ -109,33 +109,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         index: _selectedIndex,
         children: _screens,
       ),
-      // floatingActionButton: Container(
-      //   width: 64,
-      //   height: 64,
-      //   decoration: BoxDecoration(
-      //     gradient: LinearGradient(
-      //       colors: [Colors.purple[400]!, Colors.purple[600]!],
-      //     ),
-      //     shape: BoxShape.circle,
-      //     boxShadow: [
-      //       BoxShadow(
-      //         color: Colors.purple.shade300,
-      //         blurRadius: 20,
-      //         offset: const Offset(0, 10),
-      //       ),
-      //     ],
-      //   ),
-      //   child: IconButton(
-      //     icon: const Icon(Icons.add, color: Colors.white, size: 32),
-      //     onPressed: () async {
-      //       await showModalBottomSheet<bool>(
-      //         context: context,
-      //         isScrollControlled: true,
-      //         builder: (_) => const ExpenseFormModal(),
-      //       );
-      //     },
-      //   ),
-      // ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
         color: Colors.white,

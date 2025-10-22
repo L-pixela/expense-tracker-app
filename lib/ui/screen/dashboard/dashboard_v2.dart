@@ -5,7 +5,6 @@ import 'package:expense_tracking/ui/provider/income_provider.dart';
 import 'package:expense_tracking/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 
 class ModernDashboardScreen extends StatelessWidget {
   const ModernDashboardScreen({super.key});
@@ -64,13 +63,13 @@ class ModernDashboardScreen extends StatelessWidget {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.blue[400]!, Colors.purple[400]!],
-                          ),
                           borderRadius: BorderRadius.circular(12),
+                          image: DecorationImage(
+                            image: AssetImage(
+                                'assets/icon/logo_transparent_Logo.png'),
+                            fit: BoxFit.cover,
+                          ),
                         ),
-                        child: const Icon(Icons.auto_graph,
-                            color: Colors.white, size: 24),
                       ),
                       const SizedBox(width: 12),
                       const Text(
