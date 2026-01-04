@@ -1,13 +1,18 @@
+import 'package:expense_tracking/data/local/local_budget_repository.dart';
 import 'package:expense_tracking/data/local/local_category_repository.dart';
 import 'package:expense_tracking/data/local/local_expense_repository.dart';
 import 'package:expense_tracking/data/local/local_income_repository.dart';
+import 'package:expense_tracking/data/local/local_saving_repository.dart';
 import 'package:expense_tracking/data/mock_repo/mock_category_repo.dart';
 import 'package:expense_tracking/data/mock_repo/mock_expense_repo.dart';
 import 'package:expense_tracking/data/mock_repo/mock_income_repo.dart';
+import 'package:expense_tracking/ui/provider/budget_provider.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
+import 'package:expense_tracking/ui/provider/saving_provider.dart';
 import 'package:expense_tracking/ui/screen/analytics/analytics_screen.dart';
+import 'package:expense_tracking/ui/screen/budget_goals/budget_goals_screen.dart';
 import 'package:expense_tracking/ui/screen/category/category_screen.dart';
 import 'package:expense_tracking/ui/screen/dashboard/dashboard_screen.dart';
 import 'package:expense_tracking/ui/screen/dashboard/dashboard_v2.dart';
@@ -30,6 +35,12 @@ void main() {
       ),
       ChangeNotifierProvider(
         create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => BudgetProvider(repository: LocalBudgetRepository()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => SavingProvider(repository: LocalSavingRepository()),
       ),
       // ChangeNotifierProvider(
       //   create: (_) => CategoryProvider(repository: MockCategoryRepo()),
@@ -99,6 +110,7 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         const AnalyticsScreen(),
         const ExpenseScreen(),
         const IncomeScreen(),
+        const BudgetGoalsScreen(),
       ];
 
   void _onTabTapped(int index) {
@@ -162,6 +174,15 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
                       : Colors.grey[400],
                 ),
                 onPressed: () => _onTabTapped(3),
+              ),
+              IconButton(
+                icon: Icon(
+                  Icons.account_balance_wallet,
+                  color: _selectedIndex == 4
+                      ? Colors.purple[600]
+                      : Colors.grey[400],
+                ),
+                onPressed: () => _onTabTapped(4),
               ),
             ],
           ),
