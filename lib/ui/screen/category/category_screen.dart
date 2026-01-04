@@ -185,7 +185,6 @@ class CategoryScreen extends StatelessWidget {
                   onLoadMore: provider.loadMoreCategories,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemBuilder: (context, cat, index) {
-                    final category = cat as Category;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: InkWell(
@@ -193,8 +192,7 @@ class CategoryScreen extends StatelessWidget {
                           final result = await showModalBottomSheet<bool>(
                             context: context,
                             isScrollControlled: true,
-                            builder: (_) =>
-                                CategoryFormModal(initial: category),
+                            builder: (_) => CategoryFormModal(initial: cat),
                           );
                           if (result == true) {
                             provider.fetchCategories();
@@ -208,19 +206,18 @@ class CategoryScreen extends StatelessWidget {
                             context: context,
                             builder: (ctx) => AppDeleteDialog(
                               title: "Category",
-                              label: category.name,
+                              label: cat.name,
                             ),
                           );
                           if (confirm == true) {
-                            await provider.deleteCategory(category.id);
+                            await provider.deleteCategory(cat.id);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content:
-                                    Text('Category "${category.name}" deleted'),
+                                content: Text('Category "${cat.name}" deleted'),
                                 action: SnackBarAction(
                                   label: 'Undo',
                                   onPressed: () async {
-                                    await provider.addCategory(category);
+                                    await provider.addCategory(cat);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text('Undo successful'),
@@ -242,29 +239,6 @@ class CategoryScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               // Category Icon
-                              Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  color: (category.color != null
-                                          ? CategoryHelper.intToColor(
-                                              category.color)!
-                                          : _getCategoryColor(category.name))
-                                      .withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  category.icon != null
-                                      ? CategoryHelper.stringToIcon(
-                                          category.icon)!
-                                      : _getCategoryIcon(category.name),
-                                  color: category.color != null
-                                      ? CategoryHelper.intToColor(
-                                          category.color)
-                                      : _getCategoryColor(category.name),
-                                  size: 24,
-                                ),
-                              ),
                               Container(
                                 width: 48,
                                 height: 48,
