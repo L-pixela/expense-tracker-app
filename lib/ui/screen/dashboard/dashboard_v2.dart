@@ -3,11 +3,17 @@ import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
 import 'package:expense_tracking/utils/date_formatter.dart';
+import 'package:expense_tracking/utils/category_helper.dart';
+import 'package:expense_tracking/models/category.dart';
+import 'package:expense_tracking/ui/screen/category/category_screen.dart';
+import 'package:expense_tracking/main.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class ModernDashboardScreen extends StatelessWidget {
-  const ModernDashboardScreen({super.key});
+  final VoidCallback? onSeeAllExpenses;
+
+  const ModernDashboardScreen({super.key, this.onSeeAllExpenses});
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +87,25 @@ class ModernDashboardScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.purple[100],
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(Icons.notifications_none,
-                        color: Colors.purple[600]),
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.purple[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          icon: Icon(Icons.settings,
+                              color: Colors.purple[600], size: 20),
+                          padding: EdgeInsets.zero,
+                          onPressed: () {
+                            _showQuickActionsMenu(context);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -348,7 +364,7 @@ class ModernDashboardScreen extends StatelessWidget {
                             ),
                           ),
                           TextButton(
-                            onPressed: () {},
+                            onPressed: onSeeAllExpenses,
                             child: const Text(
                               'See All',
                               style: TextStyle(
@@ -381,16 +397,25 @@ class ModernDashboardScreen extends StatelessWidget {
                         ),
                       )
                     else
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: expenses.data!.length > 5
-                            ? 5
-                            : expenses.data!.length,
-                        itemBuilder: (context, index) {
-                          final expense = expenses.data![index];
-                          return ModernExpenseItem(expense: expense);
+                      Builder(
+                        builder: (context) {
+                          // Sort expenses by date (most recent first)
+                          final sortedExpenses = List.from(expenses.data!)
+                            ..sort((a, b) => (b.date ?? DateTime.now())
+                                .compareTo(a.date ?? DateTime.now()));
+
+                          return ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemCount: sortedExpenses.length > 5
+                                ? 5
+                                : sortedExpenses.length,
+                            itemBuilder: (context, index) {
+                              final expense = sortedExpenses[index];
+                              return ModernExpenseItem(expense: expense);
+                            },
+                          );
                         },
                       ),
                     const SizedBox(height: 100),
@@ -398,6 +423,145 @@ class ModernDashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void _showQuickActionsMenu(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (context) => Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Quick Actions',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _QuickActionTile(
+            icon: Icons.category,
+            title: 'Manage Categories',
+            subtitle: 'Add, edit, or delete categories',
+            color: Colors.blue,
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CategoryScreen(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          _QuickActionTile(
+            icon: Icons.bar_chart,
+            title: 'View Analytics',
+            subtitle: 'See your spending insights',
+            color: Colors.purple,
+            onTap: () {
+              Navigator.pop(context);
+              // Navigate to analytics tab (index 1)
+              final mainNav =
+                  context.findAncestorStateOfType<MainNavigationScreenState>();
+              mainNav?.navigateToTab(1);
+            },
+          ),
+          const SizedBox(height: 8),
+          _QuickActionTile(
+            icon: Icons.receipt_long,
+            title: 'All Expenses',
+            subtitle: 'View complete expense list',
+            color: Colors.orange,
+            onTap: () {
+              Navigator.pop(context);
+              // Navigate to expenses tab (index 2)
+              final mainNav =
+                  context.findAncestorStateOfType<MainNavigationScreenState>();
+              mainNav?.navigateToTab(2);
+            },
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    ),
+  );
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _QuickActionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey[200]!),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
           ],
         ),
       ),
@@ -418,26 +582,7 @@ class ModernExpenseItem extends StatefulWidget {
 }
 
 class _ModernExpenseItemState extends State<ModernExpenseItem> {
-  String categoryName = '...';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCategory();
-  }
-
-  Future<void> _loadCategory() async {
-    final category = await context
-        .read<CategoryProvider>()
-        .getCategoryById(widget.expense.categoryId);
-
-    if (mounted) {
-      setState(() {
-        categoryName = category.name;
-      });
-    }
-  }
-
+  // Fallback icons for categories without custom icons
   IconData _getCategoryIcon(String? category) {
     switch (category?.toLowerCase()) {
       case 'supermarket':
@@ -477,32 +622,32 @@ class _ModernExpenseItemState extends State<ModernExpenseItem> {
       case 'supermarket':
       case 'groceries':
       case 'food':
-        return Colors.orange[100]!;
+        return Colors.orange;
       case 'rent':
       case 'mortgage':
       case 'monthly rent payment':
-        return Colors.brown[100]!;
+        return Colors.brown;
       case 'utilities':
       case 'electricity':
       case 'electricity bill':
-        return Colors.yellow[100]!;
+        return Colors.yellow.shade700;
       case 'transportation':
       case 'transport':
       case 'public transit pass':
-        return Colors.green[100]!;
+        return Colors.green;
       case 'insurance':
       case 'health insurance premiums':
-        return Colors.pink[100]!;
+        return Colors.red;
       case 'entertainment':
       case 'movie':
       case 'movie tickets':
-        return Colors.indigo[100]!;
+        return Colors.indigo;
       case 'shopping':
       case 'clothing':
       case 'everyday wear':
-        return Colors.cyan[100]!;
+        return Colors.cyan;
       default:
-        return Colors.grey[200]!;
+        return Colors.blue;
     }
   }
 
@@ -513,6 +658,27 @@ class _ModernExpenseItemState extends State<ModernExpenseItem> {
     final date = widget.expense.date ?? DateTime.now();
     final formattedDate = DateFormatter.formattedDate(date);
 
+    // Watch CategoryProvider to automatically update when categories change
+    final categoryProvider = context.watch<CategoryProvider>();
+    final category = categoryProvider.categories.data?.firstWhere(
+      (cat) => cat.id == widget.expense.categoryId,
+      orElse: () => Category(
+        id: 0,
+        name: '...',
+        createdAt: DateTime.now(),
+      ),
+    );
+
+    final categoryName = category?.name ?? '...';
+
+    // Use category's custom color/icon if available, otherwise fallback
+    final categoryBaseColor = category?.color != null
+        ? CategoryHelper.intToColor(category!.color)!
+        : _getCategoryColor(categoryName);
+    final categoryIcon = category?.icon != null
+        ? CategoryHelper.stringToIcon(category!.icon)!
+        : _getCategoryIcon(categoryName);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -521,12 +687,12 @@ class _ModernExpenseItemState extends State<ModernExpenseItem> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: _getCategoryColor(categoryName),
+              color: categoryBaseColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              _getCategoryIcon(categoryName),
-              color: Colors.grey[700],
+              categoryIcon,
+              color: categoryBaseColor,
               size: 24,
             ),
           ),

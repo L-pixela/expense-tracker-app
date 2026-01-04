@@ -2,6 +2,7 @@ import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
 import 'package:expense_tracking/widgets/app_button/app_button.dart';
+import 'package:expense_tracking/utils/category_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dart';
@@ -9,6 +10,7 @@ import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dar
 class CategoryScreen extends StatelessWidget {
   const CategoryScreen({super.key});
 
+  // Fallback icons for categories without custom icons
   IconData _getCategoryIcon(String categoryName) {
     switch (categoryName.toLowerCase()) {
       case 'supermarket':
@@ -37,6 +39,7 @@ class CategoryScreen extends StatelessWidget {
     }
   }
 
+  // Fallback colors for categories without custom colors
   Color _getCategoryColor(String categoryName) {
     switch (categoryName.toLowerCase()) {
       case 'supermarket':
@@ -70,6 +73,9 @@ class CategoryScreen extends StatelessWidget {
     final provider = context.watch<CategoryProvider>();
     final categories = provider.categories;
 
+    // Check if this screen was pushed (has a Navigator to pop)
+    final canPop = Navigator.of(context).canPop();
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -82,28 +88,40 @@ class CategoryScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
                     children: [
-                      Row(
+                      if (canPop)
+                        IconButton(
+                          icon: Icon(Icons.arrow_back, color: Colors.black87),
+                          onPressed: () => Navigator.pop(context),
+                          padding: EdgeInsets.zero,
+                          constraints: BoxConstraints(),
+                        ),
+                      if (canPop) const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Row(
+                            children: [
+                              Text(
+                                "Categories! ",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text("📁", style: TextStyle(fontSize: 24)),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
                           Text(
-                            "Categories! ",
+                            "Organize your expenses",
                             style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: Colors.grey[600],
                             ),
                           ),
-                          Text("📁", style: TextStyle(fontSize: 24)),
                         ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "Organize your expenses",
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
                       ),
                     ],
                   ),
@@ -222,13 +240,20 @@ class CategoryScreen extends StatelessWidget {
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: _getCategoryColor(cat.name)
+                                  color: (cat.color != null
+                                          ? CategoryHelper.intToColor(
+                                              cat.color)!
+                                          : _getCategoryColor(cat.name))
                                       .withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
-                                  _getCategoryIcon(cat.name),
-                                  color: _getCategoryColor(cat.name),
+                                  cat.icon != null
+                                      ? CategoryHelper.stringToIcon(cat.icon)!
+                                      : _getCategoryIcon(cat.name),
+                                  color: cat.color != null
+                                      ? CategoryHelper.intToColor(cat.color)
+                                      : _getCategoryColor(cat.name),
                                   size: 24,
                                 ),
                               ),

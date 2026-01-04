@@ -7,6 +7,7 @@ import 'package:expense_tracking/data/mock_repo/mock_income_repo.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
+import 'package:expense_tracking/ui/screen/analytics/analytics_screen.dart';
 import 'package:expense_tracking/ui/screen/category/category_screen.dart';
 import 'package:expense_tracking/ui/screen/dashboard/dashboard_screen.dart';
 import 'package:expense_tracking/ui/screen/dashboard/dashboard_v2.dart';
@@ -85,20 +86,26 @@ class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key, required this.appTheme});
 
   @override
-  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+  State<MainNavigationScreen> createState() => MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
+class MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _screens = const [
-    ModernDashboardScreen(),
-    CategoryScreen(),
-    ExpenseScreen(),
-    IncomeScreen(),
-  ];
+  List<Widget> get _screens => [
+        ModernDashboardScreen(
+          onSeeAllExpenses: () => navigateToTab(2),
+        ),
+        const AnalyticsScreen(),
+        const ExpenseScreen(),
+        const IncomeScreen(),
+      ];
 
   void _onTabTapped(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
+  void navigateToTab(int index) {
     setState(() => _selectedIndex = index);
   }
 
@@ -138,10 +145,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
                 onPressed: () => _onTabTapped(1),
               ),
-              // const SizedBox(width: 64), // Space for FAB
               IconButton(
                 icon: Icon(
-                  Icons.track_changes,
+                  Icons.receipt_long,
                   color: _selectedIndex == 2
                       ? Colors.purple[600]
                       : Colors.grey[400],

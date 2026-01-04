@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/models/category.dart';
+import 'package:expense_tracking/utils/category_helper.dart';
 
 class CategoryListTile extends StatelessWidget {
   final Category category;
@@ -15,6 +16,10 @@ class CategoryListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Get category color and icon, with fallbacks
+    final color = CategoryHelper.intToColor(category.color) ?? Colors.blue;
+    final icon = CategoryHelper.stringToIcon(category.icon) ?? Icons.category;
+
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -23,10 +28,10 @@ class CategoryListTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        leading: const CircleAvatar(
-          backgroundColor: Colors.blue,
+        leading: CircleAvatar(
+          backgroundColor: color,
           child: Icon(
-            Icons.category,
+            icon,
             color: Colors.white,
           ),
         ),

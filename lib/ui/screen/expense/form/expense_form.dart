@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:expense_tracking/models/expense.dart';
 import 'package:expense_tracking/models/category.dart';
 import 'package:expense_tracking/widgets/app_button/app_button.dart';
+import 'package:expense_tracking/utils/category_helper.dart';
 
 class ExpenseForm extends StatefulWidget {
   final Expense? initial;
@@ -128,7 +129,21 @@ class _ExpenseFormState extends State<ExpenseForm> {
             items: widget.categories
                 .map((cat) => DropdownMenuItem<int>(
                       value: cat.id,
-                      child: Text(cat.name),
+                      child: Row(
+                        children: [
+                          Icon(
+                            cat.icon != null
+                                ? CategoryHelper.stringToIcon(cat.icon)!
+                                : Icons.category,
+                            size: 20,
+                            color: cat.color != null
+                                ? CategoryHelper.intToColor(cat.color)
+                                : Colors.grey,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(cat.name),
+                        ],
+                      ),
                     ))
                 .toList(),
             onChanged: (val) => setState(() => categoryId = val),

@@ -1,7 +1,9 @@
 import 'package:expense_tracking/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracking/models/expense.dart';
+import 'package:expense_tracking/models/category.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
+import 'package:expense_tracking/utils/category_helper.dart';
 import 'package:provider/provider.dart';
 
 class ExpenseListItem extends StatefulWidget {
@@ -21,27 +23,7 @@ class ExpenseListItem extends StatefulWidget {
 }
 
 class _ExpenseListItemState extends State<ExpenseListItem> {
-  String categoryName = '...';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCategory();
-  }
-
-  Future<void> _loadCategory() async {
-    final category = await context
-        .read<CategoryProvider>()
-        .getCategoryById(widget.expense.categoryId);
-
-    if (mounted) {
-      setState(() {
-        categoryName = category.name;
-      });
-    }
-  }
-
-  // Map category to icon and color
+  // Map category to icon and color (fallback for old categories)
   IconData _getCategoryIcon(String? category) {
     switch (category?.toLowerCase()) {
       case 'supermarket':
@@ -80,37 +62,58 @@ class _ExpenseListItemState extends State<ExpenseListItem> {
       case 'supermarket':
       case 'groceries':
       case 'food':
-        return Colors.orange.shade100;
+        return Colors.orange;
       case 'rent':
       case 'mortgage':
-        return Colors.brown.shade100;
+        return Colors.brown;
       case 'utilities':
       case 'electricity':
       case 'electricity bill':
-        return Colors.yellow.shade100;
+        return Colors.yellow.shade700;
       case 'transportation':
       case 'transport':
       case 'public transit pass':
-        return Colors.green.shade100;
+        return Colors.green;
       case 'insurance':
       case 'health insurance premiums':
-        return Colors.red.shade100;
+        return Colors.red;
       case 'entertainment':
       case 'movie':
       case 'movie tickets':
-        return Colors.indigo.shade100;
+        return Colors.indigo;
       case 'shopping':
       case 'clothing':
       case 'everyday wear':
-        return Colors.cyan.shade100;
+        return Colors.cyan;
       default:
-        return Colors.grey.shade200;
+        return Colors.blue;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final note = widget.expense.note ?? '';
+
+    // Watch CategoryProvider to automatically update when categories change
+    final categoryProvider = context.watch<CategoryProvider>();
+    final category = categoryProvider.categories.data?.firstWhere(
+      (cat) => cat.id == widget.expense.categoryId,
+      orElse: () => Category(
+        id: 0,
+        name: '...',
+        createdAt: DateTime.now(),
+      ),
+    );
+
+    final categoryName = category?.name ?? '...';
+
+    // Use category color/icon if available, otherwise fallback to hardcoded
+    final categoryBaseColor = category?.color != null
+        ? CategoryHelper.intToColor(category!.color)!
+        : _getCategoryColor(categoryName);
+    final categoryIcon = category?.icon != null
+        ? CategoryHelper.stringToIcon(category!.icon)!
+        : _getCategoryIcon(categoryName);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -131,12 +134,12 @@ class _ExpenseListItemState extends State<ExpenseListItem> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: _getCategoryColor(categoryName),
+                  color: categoryBaseColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  _getCategoryIcon(categoryName),
-                  color: Colors.grey.shade700,
+                  categoryIcon,
+                  color: categoryBaseColor,
                   size: 24,
                 ),
               ),
