@@ -36,4 +36,35 @@ class Expense {
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is Expense &&
+        other.id == id &&
+        other.note == note &&
+        other.amount == amount &&
+        other.date == date &&
+        other.categoryId == categoryId &&
+        other.createdAt == createdAt &&
+        other.updatedAt == updatedAt;
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+      id,
+      note,
+      amount,
+      date,
+      categoryId,
+      createdAt,
+      updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'Expense(id: $id, amount: $amount, date: $date, categoryId: $categoryId, note: $note)';
+  }
 }

@@ -6,7 +6,7 @@ class DatabaseHelper {
   static Database? _database;
 
   static final _databaseName = 'expense_tracker.db';
-  static final _databaseVersion = 2;
+  static final _databaseVersion = 4;
 
   factory DatabaseHelper() => _instance;
 
@@ -35,6 +35,8 @@ class DatabaseHelper {
       CREATE TABLE categories (
         id INTEGER PRIMARY KEY,
         name TEXT NOT NULL,
+        color INTEGER,
+        icon TEXT,
         createdAt TEXT NOT NULL,
         updatedAt TEXT
       );
@@ -79,6 +81,28 @@ class DatabaseHelper {
         updatedAt TEXT
       );
     ''');
+    }
+
+    if (oldVersion < 3) {
+      // Create budgets table
+      await db.execute('''
+      CREATE TABLE budgets (
+        id INTEGER PRIMARY KEY,
+        amount REAL NOT NULL,
+        category_id INTEGER NOT NULL,
+        fromDate TEXT NOT NULL,
+        toDate TEXT NOT NULL,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT,
+        FOREIGN KEY (category_id) REFERENCES categories(id)
+      );
+    ''');
+    }
+
+    if (oldVersion < 4) {
+      // Add color and icon columns to categories table
+      await db.execute('ALTER TABLE categories ADD COLUMN color INTEGER');
+      await db.execute('ALTER TABLE categories ADD COLUMN icon TEXT');
     }
   }
 
