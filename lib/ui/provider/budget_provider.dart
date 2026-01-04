@@ -22,6 +22,7 @@ class BudgetProvider extends ChangeNotifier {
     budgets = AsyncValue.loading();
     activeBudgets = AsyncValue.loading();
     fetchBudgets();
+    fetchActiveBudgets();
   }
 
   Future<void> fetchBudgets() async {

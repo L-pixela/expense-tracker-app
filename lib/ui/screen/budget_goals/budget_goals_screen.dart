@@ -6,6 +6,8 @@ import 'package:expense_tracking/ui/provider/budget_provider.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/saving_provider.dart';
+import 'package:expense_tracking/ui/screen/budget_goals/budget_form_screen.dart';
+import 'package:expense_tracking/ui/screen/budget_goals/goal_form_screen.dart';
 import 'package:expense_tracking/utils/category_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +27,9 @@ class _BudgetGoalsScreenState extends State<BudgetGoalsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      setState(() {}); // Rebuild when tab changes
+    });
   }
 
   @override
@@ -68,6 +73,7 @@ class _BudgetGoalsScreenState extends State<BudgetGoalsScreen>
           }
         },
         backgroundColor: Colors.purple[600],
+        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: Text(_tabController.index == 0 ? 'Add Budget' : 'Add Goal'),
       ),
@@ -149,18 +155,30 @@ class _BudgetGoalsScreenState extends State<BudgetGoalsScreen>
     );
   }
 
-  void _showAddBudgetDialog() {
-    // TODO: Navigate to budget form
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add Budget form coming soon')),
+  void _showAddBudgetDialog() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const BudgetFormScreen(),
+      ),
     );
+
+    if (result == true && mounted) {
+      context.read<BudgetProvider>().fetchActiveBudgets();
+    }
   }
 
-  void _showAddGoalDialog() {
-    // TODO: Navigate to goal form
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add Goal form coming soon')),
+  void _showAddGoalDialog() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const GoalFormScreen(),
+      ),
     );
+
+    if (result == true && mounted) {
+      context.read<SavingProvider>().fetchSavings();
+    }
   }
 }
 
@@ -766,6 +784,84 @@ class _GoalCard extends StatelessWidget {
     required this.savingProvider,
   });
 
+  Future<void> _showUpdateDialog(BuildContext context, bool isAdding) async {
+    final TextEditingController amountController = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isAdding ? 'Add Money' : 'Withdraw Money'),
+        content: TextField(
+          controller: amountController,
+          decoration: InputDecoration(
+            labelText: 'Amount',
+            hintText: '0.00',
+            prefixIcon: const Icon(Icons.attach_money),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          keyboardType: TextInputType.number,
+          autofocus: true,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        backgroundColor: Colors.white,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(
+                color: Colors.blue,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              final amount = double.tryParse(amountController.text);
+              if (amount != null && amount > 0) {
+                try {
+                  if (isAdding) {
+                    await savingProvider.addToSaving(goal.id, amount);
+                  } else {
+                    await savingProvider.withdrawFromSaving(goal.id, amount);
+                  }
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isAdding
+                              ? 'Added \$${amount.toStringAsFixed(2)}'
+                              : 'Withdrew \$${amount.toStringAsFixed(2)}',
+                        ),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: $e')),
+                    );
+                  }
+                }
+              }
+            },
+            child: Text(
+              isAdding ? 'Add' : 'Withdraw',
+              style: TextStyle(
+                color: isAdding ? Colors.green : Colors.orange,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final status = savingProvider.getGoalStatus(goal);
@@ -856,6 +952,40 @@ class _GoalCard extends StatelessWidget {
               minHeight: 8,
             ),
           ),
+          const SizedBox(height: 12),
+
+          // Quick Action Buttons
+          if (!goal.isGoalReached)
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _showUpdateDialog(context, true),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add Money'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.green,
+                      side: const BorderSide(color: Colors.green),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _showUpdateDialog(context, false),
+                    icon: const Icon(Icons.remove, size: 18),
+                    label: const Text('Withdraw'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.orange,
+                      side: const BorderSide(color: Colors.orange),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
           if (goal.hasDeadline || goal.description != null) ...[
             const SizedBox(height: 12),
             Row(
