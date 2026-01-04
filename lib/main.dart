@@ -22,24 +22,24 @@ import 'package:provider/provider.dart';
 void main() {
   runApp(MultiProvider(
     providers: [
-      // ChangeNotifierProvider(
-      //   create: (_) => CategoryProvider(repository: LocalCategoryRepository()),
-      // ),
-      // ChangeNotifierProvider(
-      //   create: (_) => ExpenseProvider(repository: LocalExpenseRepository()),
-      // ),
-      // ChangeNotifierProvider(
-      //   create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
-      // ),
       ChangeNotifierProvider(
-        create: (_) => CategoryProvider(repository: MockCategoryRepo()),
+        create: (_) => CategoryProvider(repository: LocalCategoryRepository()),
       ),
       ChangeNotifierProvider(
-        create: (_) => ExpenseProvider(repository: MockExpenseRepo()),
+        create: (_) => ExpenseProvider(repository: LocalExpenseRepository()),
       ),
       ChangeNotifierProvider(
-        create: (_) => IncomeProvider(repository: MockIncomeRepo()),
+        create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
       ),
+      // ChangeNotifierProvider(
+      //   create: (_) => CategoryProvider(repository: MockCategoryRepo()),
+      // ),
+      // ChangeNotifierProvider(
+      //   create: (_) => ExpenseProvider(repository: MockExpenseRepo()),
+      // ),
+      // ChangeNotifierProvider(
+      //   create: (_) => IncomeProvider(repository: MockIncomeRepo()),
+      // ),
     ],
     child: App(),
   ));

@@ -1,8 +1,10 @@
+import 'package:expense_tracking/models/category.dart';
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
 import 'package:expense_tracking/widgets/app_button/app_button.dart';
 import 'package:expense_tracking/utils/category_helper.dart';
+import 'package:expense_tracking/widgets/pagination/paginated_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:expense_tracking/ui/screen/category/form/category_form_modal.dart';
@@ -176,12 +178,14 @@ class CategoryScreen extends StatelessWidget {
               )
             else
               Expanded(
-                child: ListView.builder(
+                child: PaginatedListView<Category>(
+                  items: provider.paginationState.items.cast<Category>(),
+                  hasMore: provider.paginationState.hasMore,
+                  isLoading: provider.paginationState.isLoading,
+                  onLoadMore: provider.loadMoreCategories,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: categories.data!.length,
-                  itemBuilder: (context, index) {
-                    final cat = categories.data![index];
-
+                  itemBuilder: (context, cat, index) {
+                    final category = cat as Category;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: InkWell(
@@ -189,7 +193,8 @@ class CategoryScreen extends StatelessWidget {
                           final result = await showModalBottomSheet<bool>(
                             context: context,
                             isScrollControlled: true,
-                            builder: (_) => CategoryFormModal(initial: cat),
+                            builder: (_) =>
+                                CategoryFormModal(initial: category),
                           );
                           if (result == true) {
                             provider.fetchCategories();
@@ -203,18 +208,19 @@ class CategoryScreen extends StatelessWidget {
                             context: context,
                             builder: (ctx) => AppDeleteDialog(
                               title: "Category",
-                              label: cat.name,
+                              label: category.name,
                             ),
                           );
                           if (confirm == true) {
-                            await provider.deleteCategory(cat.id);
+                            await provider.deleteCategory(category.id);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Category "${cat.name}" deleted'),
+                                content:
+                                    Text('Category "${category.name}" deleted'),
                                 action: SnackBarAction(
                                   label: 'Undo',
                                   onPressed: () async {
-                                    await provider.addCategory(cat);
+                                    await provider.addCategory(category);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text('Undo successful'),
@@ -236,6 +242,29 @@ class CategoryScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               // Category Icon
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: (category.color != null
+                                          ? CategoryHelper.intToColor(
+                                              category.color)!
+                                          : _getCategoryColor(category.name))
+                                      .withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  category.icon != null
+                                      ? CategoryHelper.stringToIcon(
+                                          category.icon)!
+                                      : _getCategoryIcon(category.name),
+                                  color: category.color != null
+                                      ? CategoryHelper.intToColor(
+                                          category.color)
+                                      : _getCategoryColor(category.name),
+                                  size: 24,
+                                ),
+                              ),
                               Container(
                                 width: 48,
                                 height: 48,

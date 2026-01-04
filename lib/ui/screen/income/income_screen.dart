@@ -1,8 +1,10 @@
+import 'package:expense_tracking/models/income.dart';
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
 import 'package:expense_tracking/ui/screen/income/form/income_form_modal.dart';
 import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
 import 'package:expense_tracking/widgets/app_button/app_button.dart';
+import 'package:expense_tracking/widgets/pagination/paginated_list_view.dart';
 import 'package:expense_tracking/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -103,12 +105,14 @@ class IncomeScreen extends StatelessWidget {
               )
             else
               Expanded(
-                child: ListView.builder(
+                child: PaginatedListView<Income>(
+                  items: provider.paginationState.items.cast<Income>(),
+                  hasMore: provider.paginationState.hasMore,
+                  isLoading: provider.paginationState.isLoading,
+                  onLoadMore: provider.loadMoreIncomes,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: incomes.data!.length,
-                  itemBuilder: (context, index) {
-                    final income = incomes.data![index];
-
+                  itemBuilder: (context, income, index) {
+                    final inc = income as Income;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: InkWell(
@@ -116,7 +120,7 @@ class IncomeScreen extends StatelessWidget {
                           final result = await showModalBottomSheet<bool>(
                             context: context,
                             isScrollControlled: true,
-                            builder: (_) => IncomeFormModal(initial: income),
+                            builder: (_) => IncomeFormModal(initial: inc),
                           );
                           if (result == true) {
                             provider.fetchIncomes();
@@ -130,18 +134,18 @@ class IncomeScreen extends StatelessWidget {
                             context: context,
                             builder: (ctx) => AppDeleteDialog(
                               title: "Income",
-                              label: income.note ?? income.amount.toString(),
+                              label: inc.note ?? inc.amount.toString(),
                             ),
                           );
                           if (confirm == true) {
-                            await provider.deleteIncome(income.id);
+                            await provider.deleteIncome(inc.id);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: const Text('Income deleted'),
                                 action: SnackBarAction(
                                   label: 'Undo',
                                   onPressed: () async {
-                                    await provider.addIncome(income);
+                                    await provider.addIncome(inc);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text('Undo successful'),

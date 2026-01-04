@@ -1,10 +1,11 @@
+import 'package:expense_tracking/models/expense.dart';
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/screen/expense/expense_list_item.dart';
 import 'package:expense_tracking/ui/screen/expense/form/expense_form_modal.dart';
-// import 'package:expense_tracking/ui/screen/expense/form/expense_list_tile.dart';
 import 'package:expense_tracking/widgets/app_button/app_button.dart';
 import 'package:expense_tracking/widgets/dialog/app_delete_dialog.dart';
+import 'package:expense_tracking/widgets/pagination/paginated_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -87,18 +88,21 @@ class ExpenseScreen extends StatelessWidget {
               const Expanded(child: Center(child: Text("No expenses found")))
             else
               Expanded(
-                child: ListView.builder(
+                child: PaginatedListView<Expense>(
+                  items: provider.paginationState.items.cast<Expense>(),
+                  hasMore: provider.paginationState.hasMore,
+                  isLoading: provider.paginationState.isLoading,
+                  onLoadMore: provider.loadMoreExpenses,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: expenses.data!.length,
-                  itemBuilder: (context, index) {
-                    final expense = expenses.data![index];
+                  itemBuilder: (context, expense, index) {
                     return ExpenseListItem(
-                      expense: expense,
+                      expense: expense as Expense,
                       onEdit: () async {
                         final result = await showModalBottomSheet<bool>(
                           context: context,
                           isScrollControlled: true,
-                          builder: (_) => ExpenseFormModal(initial: expense),
+                          builder: (_) =>
+                              ExpenseFormModal(initial: expense as Expense),
                         );
                         if (result == true) {
                           provider.fetchExpenses();
@@ -108,22 +112,23 @@ class ExpenseScreen extends StatelessWidget {
                         }
                       },
                       onDelete: () async {
+                        final exp = expense as Expense;
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (ctx) => AppDeleteDialog(
                             title: "Expense",
-                            label: expense.note ?? expense.amount.toString(),
+                            label: exp.note ?? exp.amount.toString(),
                           ),
                         );
                         if (confirm == true) {
-                          await provider.deleteExpense(expense.id);
+                          await provider.deleteExpense(exp.id);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Expense deleted'),
                               action: SnackBarAction(
                                 label: 'Undo',
                                 onPressed: () async {
-                                  await provider.addExpense(expense);
+                                  await provider.addExpense(exp);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text('Undo successful'),
