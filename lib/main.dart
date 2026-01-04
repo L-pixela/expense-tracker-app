@@ -3,9 +3,11 @@ import 'package:expense_tracking/data/local/local_category_repository.dart';
 import 'package:expense_tracking/data/local/local_expense_repository.dart';
 import 'package:expense_tracking/data/local/local_income_repository.dart';
 import 'package:expense_tracking/data/local/local_saving_repository.dart';
+import 'package:expense_tracking/data/mock_repo/mock_budget_repo.dart';
 import 'package:expense_tracking/data/mock_repo/mock_category_repo.dart';
 import 'package:expense_tracking/data/mock_repo/mock_expense_repo.dart';
 import 'package:expense_tracking/data/mock_repo/mock_income_repo.dart';
+import 'package:expense_tracking/data/mock_repo/mock_saving_repo.dart';
 import 'package:expense_tracking/ui/provider/budget_provider.dart';
 import 'package:expense_tracking/ui/provider/category_provider.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
@@ -27,30 +29,36 @@ import 'package:provider/provider.dart';
 void main() {
   runApp(MultiProvider(
     providers: [
-      ChangeNotifierProvider(
-        create: (_) => CategoryProvider(repository: LocalCategoryRepository()),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => ExpenseProvider(repository: LocalExpenseRepository()),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => BudgetProvider(repository: LocalBudgetRepository()),
-      ),
-      ChangeNotifierProvider(
-        create: (_) => SavingProvider(repository: LocalSavingRepository()),
-      ),
       // ChangeNotifierProvider(
-      //   create: (_) => CategoryProvider(repository: MockCategoryRepo()),
+      //   create: (_) => CategoryProvider(repository: LocalCategoryRepository()),
       // ),
       // ChangeNotifierProvider(
-      //   create: (_) => ExpenseProvider(repository: MockExpenseRepo()),
+      //   create: (_) => ExpenseProvider(repository: LocalExpenseRepository()),
       // ),
       // ChangeNotifierProvider(
-      //   create: (_) => IncomeProvider(repository: MockIncomeRepo()),
+      //   create: (_) => IncomeProvider(repository: LocalIncomeRepository()),
       // ),
+      // ChangeNotifierProvider(
+      //   create: (_) => BudgetProvider(repository: LocalBudgetRepository()),
+      // ),
+      // ChangeNotifierProvider(
+      //   create: (_) => SavingProvider(repository: LocalSavingRepository()),
+      // ),
+      ChangeNotifierProvider(
+        create: (_) => CategoryProvider(repository: MockCategoryRepo()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => ExpenseProvider(repository: MockExpenseRepo()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => IncomeProvider(repository: MockIncomeRepo()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => BudgetProvider(repository: MockBudgetRepo()),
+      ),
+      ChangeNotifierProvider(
+        create: (_) => SavingProvider(repository: MockSavingRepo()),
+      ),
     ],
     child: App(),
   ));
