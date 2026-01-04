@@ -1,4 +1,5 @@
 import 'package:expense_tracking/models/category.dart';
+import 'package:expense_tracking/models/filter_criteria.dart';
 import 'package:expense_tracking/ui/provider/async_value.dart';
 import 'package:expense_tracking/ui/provider/expense_provider.dart';
 import 'package:expense_tracking/ui/provider/income_provider.dart';
@@ -8,8 +9,16 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class AnalyticsScreen extends StatelessWidget {
+class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key});
+
+  @override
+  State<AnalyticsScreen> createState() => _AnalyticsScreenState();
+}
+
+class _AnalyticsScreenState extends State<AnalyticsScreen> {
+  DateRange _selectedDateRange = DateRange.thisMonth;
+  List<int> _selectedCategoryIds = [];
 
   @override
   Widget build(BuildContext context) {
@@ -17,21 +26,32 @@ class AnalyticsScreen extends StatelessWidget {
     final incomeProvider = context.watch<IncomeProvider>();
     final categoryProvider = context.watch<CategoryProvider>();
 
-    final totalExpenseAsync = expenseProvider.totalExpense;
-    final totalIncomeAsync = incomeProvider.totalIncome;
     final categories = categoryProvider.categories;
 
     // Check loading states
-    if (totalExpenseAsync.state == AsyncValueState.loading ||
-        totalIncomeAsync.state == AsyncValueState.loading) {
+    if (categories.state == AsyncValueState.loading) {
       return const Scaffold(
         backgroundColor: Colors.white,
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
-    final totalExpense = totalExpenseAsync.data ?? 0.0;
-    final totalIncome = totalIncomeAsync.data ?? 0.0;
+    // Apply filters to get filtered data
+    final filteredExpenses = _getFilteredExpenses(
+      expenseProvider.expenses.data ?? [],
+    );
+    final filteredIncome = _getFilteredIncome(
+      incomeProvider.incomes.data ?? [],
+    );
+
+    final totalExpense = filteredExpenses.fold<double>(
+      0.0,
+      (sum, e) => sum + e.amount,
+    );
+    final totalIncome = filteredIncome.fold<double>(
+      0.0,
+      (sum, i) => sum + i.amount,
+    );
     final balance = totalIncome - totalExpense;
 
     return Scaffold(
@@ -47,20 +67,56 @@ class AnalyticsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "Analytics ",
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            "Analytics ",
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text("📊", style: TextStyle(fontSize: 24)),
+                        ],
                       ),
-                      Text("📊", style: TextStyle(fontSize: 24)),
+                      // Filter indicator
+                      if (_selectedCategoryIds.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.purple[100],
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.filter_list,
+                                size: 16,
+                                color: Colors.purple[700],
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${_selectedCategoryIds.length}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.purple[700],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "Track your financial insights",
+                    _getDateRangeLabel(_selectedDateRange),
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[600],
@@ -69,6 +125,111 @@ class AnalyticsScreen extends StatelessWidget {
                 ],
               ),
             ),
+
+            // Quick Filter Controls
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Date Range Selector
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildDateChip('Today', DateRange.today),
+                        _buildDateChip('Week', DateRange.last7Days),
+                        _buildDateChip('Month', DateRange.thisMonth),
+                        _buildDateChip('Year', DateRange.thisYear),
+                        _buildDateChip('All', DateRange.all),
+                      ],
+                    ),
+                  ),
+
+                  // Category Filter
+                  if (categories.data != null &&
+                      categories.data!.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          // Clear all chip
+                          if (_selectedCategoryIds.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ActionChip(
+                                label: const Text('Clear'),
+                                avatar: const Icon(Icons.clear, size: 18),
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedCategoryIds.clear();
+                                  });
+                                },
+                              ),
+                            ),
+                          // Category chips
+                          ...categories.data!.map((category) {
+                            final isSelected =
+                                _selectedCategoryIds.contains(category.id);
+                            final color = category.color != null
+                                ? CategoryHelper.intToColor(category.color)
+                                : Colors.blue;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text(category.name),
+                                selected: isSelected,
+                                selectedColor: color?.withOpacity(0.3),
+                                checkmarkColor: color,
+                                onSelected: (selected) {
+                                  setState(() {
+                                    if (selected) {
+                                      _selectedCategoryIds.add(category.id);
+                                    } else {
+                                      _selectedCategoryIds.remove(category.id);
+                                    }
+                                  });
+                                },
+                              ),
+                            );
+                          }).toList(),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+
+                  // Insights Summary
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.blue[50],
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.blue[200]!),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.lightbulb_outline,
+                            color: Colors.blue[700], size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _getInsightText(
+                                filteredExpenses.length, totalExpense),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.blue[900],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
 
             // Content
             Expanded(
@@ -109,10 +270,9 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 24),
 
                     // Expenses by Category Chart
-                    if (categories.state == AsyncValueState.success &&
-                        categories.data!.isNotEmpty)
+                    if (categories.data != null && categories.data!.isNotEmpty)
                       _ExpensesByCategoryChart(
-                        expenseProvider: expenseProvider,
+                        filteredExpenses: filteredExpenses,
                         categories: categories.data!,
                       ),
                     const SizedBox(height: 16),
@@ -146,6 +306,132 @@ class AnalyticsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildDateChip(String label, DateRange range) {
+    final isSelected = _selectedDateRange == range;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: isSelected,
+        selectedColor: Colors.purple[100],
+        checkmarkColor: Colors.purple[700],
+        onSelected: (selected) {
+          setState(() {
+            _selectedDateRange = range;
+          });
+        },
+      ),
+    );
+  }
+
+  List<dynamic> _getFilteredExpenses(List expenses) {
+    var filtered = expenses;
+
+    // Apply date range filter
+    final dateRange = _getDateTimeRange(_selectedDateRange);
+    if (dateRange != null) {
+      filtered = filtered.where((e) {
+        final date = e.date ?? DateTime.now();
+        return date.isAfter(dateRange.start) &&
+            date.isBefore(dateRange.end.add(const Duration(days: 1)));
+      }).toList();
+    }
+
+    // Apply category filter
+    if (_selectedCategoryIds.isNotEmpty) {
+      filtered = filtered
+          .where((e) => _selectedCategoryIds.contains(e.categoryId))
+          .toList();
+    }
+
+    return filtered;
+  }
+
+  List<dynamic> _getFilteredIncome(List income) {
+    var filtered = income;
+
+    // Apply date range filter
+    final dateRange = _getDateTimeRange(_selectedDateRange);
+    if (dateRange != null) {
+      filtered = filtered.where((i) {
+        final date = i.date ?? DateTime.now();
+        return date.isAfter(dateRange.start) &&
+            date.isBefore(dateRange.end.add(const Duration(days: 1)));
+      }).toList();
+    }
+
+    return filtered;
+  }
+
+  DateTimeRange? _getDateTimeRange(DateRange range) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    switch (range) {
+      case DateRange.today:
+        return DateTimeRange(start: today, end: today);
+      case DateRange.last7Days:
+        return DateTimeRange(
+          start: today.subtract(const Duration(days: 7)),
+          end: today,
+        );
+      case DateRange.last30Days:
+        return DateTimeRange(
+          start: today.subtract(const Duration(days: 30)),
+          end: today,
+        );
+      case DateRange.thisMonth:
+        return DateTimeRange(
+          start: DateTime(now.year, now.month, 1),
+          end: DateTime(now.year, now.month + 1, 0),
+        );
+      case DateRange.lastMonth:
+        final lastMonth = DateTime(now.year, now.month - 1, 1);
+        return DateTimeRange(
+          start: lastMonth,
+          end: DateTime(now.year, now.month, 0),
+        );
+      case DateRange.thisYear:
+        return DateTimeRange(
+          start: DateTime(now.year, 1, 1),
+          end: DateTime(now.year, 12, 31),
+        );
+      case DateRange.all:
+        return null;
+      case DateRange.custom:
+        return null;
+    }
+  }
+
+  String _getDateRangeLabel(DateRange range) {
+    switch (range) {
+      case DateRange.today:
+        return 'Showing data for today';
+      case DateRange.last7Days:
+        return 'Showing last 7 days';
+      case DateRange.last30Days:
+        return 'Showing last 30 days';
+      case DateRange.thisMonth:
+        return 'Showing this month';
+      case DateRange.lastMonth:
+        return 'Showing last month';
+      case DateRange.thisYear:
+        return 'Showing this year';
+      case DateRange.all:
+        return 'Showing all time data';
+      case DateRange.custom:
+        return 'Custom date range';
+    }
+  }
+
+  String _getInsightText(int expenseCount, double totalExpense) {
+    if (expenseCount == 0) {
+      return 'No expenses found for selected period';
+    }
+    final avgExpense = totalExpense / expenseCount;
+    return '$expenseCount transactions • Avg: \$${avgExpense.toStringAsFixed(2)} per transaction';
   }
 }
 
@@ -276,11 +562,11 @@ class _InfoCard extends StatelessWidget {
 }
 
 class _ExpensesByCategoryChart extends StatefulWidget {
-  final ExpenseProvider expenseProvider;
+  final List filteredExpenses;
   final List<Category> categories;
 
   const _ExpensesByCategoryChart({
-    required this.expenseProvider,
+    required this.filteredExpenses,
     required this.categories,
   });
 
@@ -294,8 +580,14 @@ class _ExpensesByCategoryChartState extends State<_ExpensesByCategoryChart> {
 
   @override
   Widget build(BuildContext context) {
-    final categoryTotals =
-        widget.expenseProvider.computeTotalByCategory(widget.categories);
+    // Compute category totals from filtered expenses
+    final categoryTotals = <String, double>{};
+    final categoryMap = {for (final c in widget.categories) c.id: c.name};
+
+    for (final expense in widget.filteredExpenses) {
+      final name = categoryMap[expense.categoryId] ?? 'Unknown';
+      categoryTotals[name] = (categoryTotals[name] ?? 0.0) + expense.amount;
+    }
 
     // Filter out zero values and sort by amount
     final sortedEntries = categoryTotals.entries
